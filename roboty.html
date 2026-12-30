@@ -50,11 +50,11 @@ function napis(t,px,py,roz,kol='#fff'){x.font=`900 ${roz}px sans-serif`;x.textAl
 const znajdz=id=>roboty.get(id)||kolejka.get(id);
 function postac(id,foto,nazwa){let r=znajdz(id);
  if(!staty.has(id))staty.set(id,{nazwa:String(nazwa||id),zabicia:0,wygrane:0});
- if(!r){r={id,st:staty.get(id),hp:100,serca:0,zdobyte:0,hit:0,img:null};(roboty.size<MAX&&!koniec?wpusc:p=>kolejka.set(id,p))(r)}
+ if(!r){r={id,st:staty.get(id),hp:300,serca:0,zdobyte:0,hit:0,img:null};(roboty.size<MAX?wpusc:p=>kolejka.set(id,p))(r)}
  if(foto&&!r.img){r.img=new Image();r.img.referrerPolicy='no-referrer';r.img.src=foto}
  return r}
 function wpusc(r){const a=los(0,7),d=los(0,R-45),k=los(0,7);
- Object.assign(r,{x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d,vx:Math.cos(k)*1.6,vy:Math.sin(k)*1.6});roboty.set(r.id,r);if(roboty.size>1)walka=true}
+ Object.assign(r,{x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d,vx:Math.cos(k)*1.6,vy:Math.sin(k)*1.6});roboty.set(r.id,r);if(roboty.size>1){walka=true;mistrz=null;koniec=0}tekst('⚡ '+r.st.nazwa.slice(0,14),r,'#ffd23f')}
 function tekst(t,r,kol){efekty.push({t,x:r.x,y:r.y-40,kol,z:60})}
 const poziom=r=>Math.min(5,Math.floor(r.zdobyte/50));
 function bonus(r,hp,opis){const przed=poziom(r);r.hp+=hp;r.zdobyte+=hp;if(!roboty.has(r.id))return;
@@ -66,11 +66,10 @@ function serca(r,ile){r.serca+=ile;const n=Math.floor(r.serca/50);if(!n)return;r
 function obraz(d){
  if(!d.id)return;
  // na arenę wchodzi się wyłącznie po napisaniu "start"
- if(d.typ==='czat'){if(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'')==='start')postac(d.id,d.zdjecie,d.nazwa||d.nick);return}
+ if(d.typ==='czat'){if(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'').match(/s+t+a+r+t+/))postac(d.id,d.zdjecie,d.nazwa||d.nick);return}
  const r=znajdz(d.id);if(!r)return;
  if(d.typ==='lajki')serca(r,+d.ile||0);if(d.typ==='roza')roza(r,+d.ile||1)}
 function ruch(){
- if(koniec){if(Date.now()>koniec){koniec=0;mistrz=null;roboty.clear();walka=false;dobierz()}return}
  const l=[...roboty.values()];
  for(const r of l){r.x+=r.vx;r.y+=r.vy;if(r.hit)r.hit--;
   const dx=r.x-CX,dy=r.y-CY,d=Math.hypot(dx,dy),gr=R-34;
@@ -86,7 +85,7 @@ function ruch(){
  for(const r of l)if(r.hp<=0){tekst('☠️',r,'#fff');roboty.delete(r.id)}
  if(!roboty.size)walka=false; // obustronny nokaut: następny gracz nie wygrywa z automatu
  dobierz();
- if(walka&&roboty.size===1&&!kolejka.size){mistrz=[...roboty.values()][0];koniec=Date.now()+6000;mistrz.st.wygrane++}}
+ if(walka&&roboty.size===1&&!kolejka.size){mistrz=[...roboty.values()][0];koniec=Date.now()+4000;walka=false;mistrz.st.wygrane++}}
 function dobierz(){for(const [id,r] of kolejka){if(roboty.size>=MAX)break;kolejka.delete(id);wpusc(r)}}
 function kolo(px,py,r,kol){x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=kol;x.fill()}
 function trojkat(a,kol){x.fillStyle=kol;x.beginPath();x.moveTo(...a[0]);x.lineTo(...a[1]);x.lineTo(...a[2]);x.fill()}
@@ -102,35 +101,37 @@ function bron(p,czas){x.save();x.shadowBlur=12;x.rotate(Math.sin(czas/160)*.12);
  if(p===5){linia([[42,30],[46,-40]],'#ffe45c',6);linia([[32,-48],[34,-32],[58,-32],[60,-48]],'#ffe45c',5);linia([[46,-32],[46,-56]],'#ffe45c',5);
   for(const s of[-1,1])linia([[s*34,-20],[s*52,-30],[s*46,-42],[s*64,-52]],'#8ff',3)}
  x.restore()}
-// kształt kadłuba: inny na każdym poziomie
-function wielokat(n,R1,R2=R1,obr=-Math.PI/2){return Array.from({length:n},(_,i)=>{const a=obr+i*2*Math.PI/n,q=i%2?R2:R1;return[Math.cos(a)*q,Math.sin(a)*q]})}
-const KSZTALTY=[
- [[-28,-28],[28,-28],[28,28],[-28,28]],            // 0 kwadratowy robot
- wielokat(6,35),                                    // 1 sześciokąt
- [[-31,-31],[31,-31],[31,8],[0,40],[-31,8]],        // 2 tarcza
- [[0,-43],[39,0],[0,43],[-39,0]],                   // 3 diament
- wielokat(16,39,31),                                // 4 koło zębate
- wielokat(16,47,31)];                               // 5 gwiazda
-function obrys(pkt,sk=1){x.beginPath();pkt.forEach(([a,b],i)=>i?x.lineTo(a*sk,b*sk):x.moveTo(a*sk,b*sk));x.closePath()}
-function dodatki(p,kol,czas){ // rysowane pod kadłubem
- x.fillStyle=kol;
- if(p===0){x.fillRect(-38,-8,12,24);x.fillRect(26,-8,12,24);x.fillRect(-20,26,13,13);x.fillRect(7,26,13,13)} // ręce i stopy
- if(p===1){linia([[0,-30],[0,-46]],kol,4);kolo(0,-47,5,'#ff4d4d'); // antena i gąsienice
-  linia([[-26,37],[26,37]],kol,16);for(const a of[-24,-8,8,24])kolo(a,37,5,'#14102e')}
- if(p===2){for(const s of[-1,1]){trojkat([[s*22,-30],[s*46,-46],[s*34,-12]],'#fff'); // kolce i silniki
-   trojkat([[s*22,22],[s*36,22],[s*29,44+Math.sin(czas/60)*7]],'#ff9f1c')}}
- if(p===3)for(const s of[-1,1]){trojkat([[s*22,-8],[s*66,-40],[s*48,0]],kol);trojkat([[s*22,4],[s*62,8],[s*34,30]],kol)} // cztery skrzydła
- if(p===4){trojkat([[0,-24],[-54,48],[54,48]],'#d9101f'); // peleryna i korona
-  for(const i of[-1,0,1])trojkat([[i*15-8,-32],[i*15,-57],[i*15+8,-32]],'#ffe45c')}
- if(p===5){x.strokeStyle='#ffe45c';x.lineWidth=4;x.beginPath();x.ellipse(0,-52,24,7,0,0,7);x.stroke(); // aureola i kule
-  for(let i=0;i<3;i++){const a=czas/300+i*2.1;kolo(Math.cos(a)*56,Math.sin(a)*56,6,'#fff')}}}
-function robot(r,px,py,sk,czas){const p=poziom(r),kol=p===5?`hsl(${czas/8%360},95%,60%)`:EWO[p][1];
- x.save();x.translate(px,py);x.scale(sk,sk);x.shadowColor=kol;x.shadowBlur=6+p*6;
+// mech w stylu transformera: nogi, ramiona z kołami, klatka ze zdjęciem, hełm z wizjerem
+function blacha(pkt,kol){x.beginPath();pkt.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=kol;x.fill();x.strokeStyle='#0b0820';x.lineWidth=2;x.stroke()}
+const lustro=(pkt,s)=>pkt.map(([a,b])=>[a*s,b]);
+function dodatki(p,kol,czas){ // pod pancerzem
+ if(p>=2)for(const s of[-1,1])trojkat([[s*16,24],[s*30,24],[s*25,42+Math.sin(czas/60)*7]],'#ff9f1c'); // silniki
+ if(p>=3)for(const s of[-1,1]){blacha(lustro([[20,-12],[64,-44],[54,-14]],s),kol);blacha(lustro([[20,-2],[58,-6],[30,16]],s),'#dfe6f2')} // skrzydła
+ if(p===5)for(let i=0;i<3;i++){const a=czas/300+i*2.1;kolo(Math.cos(a)*56,Math.sin(a)*56,5,'#fff')}}
+function robot(r,px,py,sk,czas){const p=poziom(r),kol=p===5?`hsl(${czas/8%360},95%,60%)`:EWO[p][1],stal='#56627a',jasny=r.hit>22?'#fff':kol;
+ x.save();x.translate(px,py);x.scale(sk,sk);x.shadowColor=kol;x.shadowBlur=6+p*4;
  dodatki(p,kol,czas);
- obrys(KSZTALTY[p]);x.fillStyle=r.hit>22?'#fff':kol;x.fill();x.shadowBlur=0;
- x.save();obrys(KSZTALTY[p],.76);x.clip();
- if(r.img&&r.img.complete&&r.img.naturalWidth)x.drawImage(r.img,-28,-28,56,56);else{x.fillStyle='#1c2440';x.fillRect(-40,-40,80,80);napis('🤖',0,2,26)}x.restore();
- if(p)bron(p,czas);
+ for(const s of[-1,1]){
+  blacha(lustro([[5,18],[18,18],[19,30],[7,30]],s),stal);            // udo
+  blacha(lustro([[6,28],[21,28],[25,40],[4,40]],s),jasny);           // stopa
+  blacha(lustro([[24,-6],[35,-4],[37,14],[27,16]],s),stal);          // ramię
+  blacha(lustro([[26,10],[40,10],[39,22],[28,22]],s),jasny)}         // pięść
+ blacha([[-27,-18],[27,-18],[22,14],[11,22],[-11,22],[-22,14]],jasny); // tors
+ x.shadowBlur=0;
+ for(const s of[-1,1]){
+  blacha(lustro([[22,-22],[42,-26],[40,-4],[26,-4]],s),jasny);       // naramiennik
+  kolo(s*34,-15,7,'#0b0820');kolo(s*34,-15,3,'#c9d3e6');             // koło
+  if(p>=1)trojkat(lustro([[30,-24],[44,-40],[40,-24]],s),'#dfe6f2')} // kolce
+ x.save();x.beginPath();x.roundRect(-15,-14,30,28,5);x.clip();       // zdjęcie gracza w klatce
+ if(r.img&&r.img.complete&&r.img.naturalWidth)x.drawImage(r.img,-15,-15,30,30);else{x.fillStyle='#1c2440';x.fillRect(-15,-14,30,28);kolo(0,0,7,'#6ff')}x.restore();
+ x.strokeStyle='#dfe6f2';x.lineWidth=2;x.beginPath();x.roundRect(-15,-14,30,28,5);x.stroke();
+ linia([[-7,18],[7,18]],'#0b0820',3);
+ for(const s of[-1,1])blacha(lustro([[8,-33],[17,-48],[15,-24]],s),jasny); // „uszy” hełmu
+ blacha([[-12,-37],[-5,-43],[5,-43],[12,-37],[11,-21],[0,-17],[-11,-21]],stal);
+ blacha([[-3,-45],[3,-45],[2,-35],[-2,-35]],jasny);
+ x.shadowColor='#6ff';x.shadowBlur=8;linia([[-7,-31],[-2,-29]],'#8ff',3);linia([[7,-31],[2,-29]],'#8ff',3);
+ if(p>=4)for(const i of[-1,0,1])trojkat([[i*9-5,-45],[i*9,-60],[i*9+5,-45]],'#ffe45c'); // korona
+ x.shadowBlur=12;if(p)bron(p,czas);
  x.restore()}
 function tlo(czas){const h=czas/60;
  const g=x.createLinearGradient(0,0,540,960);[0,.5,1].forEach((q,i)=>g.addColorStop(q,`hsl(${(h+i*90)%360},85%,42%)`));
@@ -163,10 +164,11 @@ function rysuj(czas){ruch();
  ranking();
  kolo(CX,CY,R+9,'#ffd23f');kolo(CX,CY,R+4,'#ff2f87');kolo(CX,CY,R,'#171238');
  x.strokeStyle='#ffffff18';x.lineWidth=2;for(const q of[70,140]){x.beginPath();x.arc(CX,CY,q,0,7);x.stroke()}
- for(const r of roboty.values()){if(mistrz)continue;robot(r,r.x,r.y,1,czas);
-  x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>40?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.6),14);
+ for(const r of roboty.values()){robot(r,r.x,r.y,1,czas);
+  x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);
   napis(Math.ceil(r.hp),r.x,r.y+49,12);if(r.st.wygrane)napis('🏆'+r.st.wygrane,r.x,r.y-66,16,'#ffd23f')}
- if(mistrz){robot(mistrz,CX,CY,2.4,czas);napis('👑 ZWYCIĘZCA 👑',CX,CY+160,34,'#ffd23f')}
+ if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
+ else if(mistrz&&roboty.size===1)napis('Czekam na rywali: napisz START',CX,CY+150,22,'#ffd23f');
  if(!roboty.size)napis('Napisz START, aby wejść!',CX,CY,28);
  for(const e of [...efekty]){e.y-=.6;napis(e.t,e.x,e.y,e.z>60?30:18,e.kol);if(--e.z<=0)efekty.splice(efekty.indexOf(e),1)}
  wiadomosci(czas);
