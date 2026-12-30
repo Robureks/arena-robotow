@@ -1,14 +1,14 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Arena robotów</title>
-<style>html,body{margin:0;height:100%;background:#0b0820;overflow:hidden}canvas{display:block;margin:auto}</style></head><body><canvas id="c" width="540" height="960"></canvas>
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Arena robotów</title>
+<style>html,body{margin:0;height:100%;background:#0b0820;overflow:hidden}body{display:flex}canvas{display:block;margin:auto;flex:none}</style></head><body><canvas id="c" width="540" height="960"></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),MAX=10,CX=270,CY=492,R=215;
 const roboty=new Map(),kolejka=new Map(),efekty=[],staty=new Map(); // staty: cały live, znikają po odświeżeniu strony
-let stan='⚠ Brak połączenia z serwerem',walka=false,koniec=0,mistrz=null,zoom=1;
+let stan='⚠ Brak połączenia z serwerem',walka=false,koniec=0,mistrz=null,zoom=Math.max(.6,Math.min(1,(+new URLSearchParams(location.search).get('szer')||90)/100)); // ?szer=80 w adresie = 80% szerokości
 const EWO=[['ROBOT','#9aa7bd'],['BOJOWY','#3ddc84'],['ELITARNY','#38b6ff'],['EPICKI','#b56bff'],['LEGENDARNY','#ffc928'],['MITYCZNY','#ff3d71']];
 const BRON=['pięści','miecz świetlny','działo laserowe','topór i tarcza','dwa złote miecze','trójząb piorunów'];
 const los=(a,b)=>a+Math.random()*(b-a);
-function dopasuj(){const s=zoom*Math.min(innerWidth/540,innerHeight/960);c.style.width=540*s+'px';c.style.height=960*s+'px'}
-onresize=dopasuj;dopasuj();
+function dopasuj(){const v=window.visualViewport,s=zoom*Math.min((v?v.width:innerWidth)/540,(v?v.height:innerHeight)/960);c.style.width=540*s+'px';c.style.height=960*s+'px'}
+onresize=dopasuj;window.visualViewport?.addEventListener('resize',dopasuj);dopasuj();
 // dźwięk (generowany w przeglądarce): bojowa muzyka, ciosy i ewolucja; klawisz M = wycisz
 const AC=window.AudioContext||window.webkitAudioContext,au=AC?new AC():null;
 let glos,szum,krok=0,nast=0,ostatni=0,ostatniaEwo=0,cisza=false;
