@@ -58,7 +58,7 @@ function wpusc(r){const a=los(0,7),d=los(0,R-45),k=los(0,7);
 function tekst(t,r,kol){efekty.push({t,x:r.x,y:r.y-40,kol,z:60})}
 const poziom=r=>Math.min(8,Math.floor(r.zdobyte/50));
 function bonus(r,hp,opis){const przed=poziom(r);r.hp+=hp;r.zdobyte+=hp;if(!roboty.has(r.id))return;
- tekst(opis+' +'+hp+' HP',r,'#ff7aa8');const p=poziom(r);
+ tekst(opis,r,'#ff7aa8');const p=poziom(r);
  if(p>przed)ewolucja(p);
  if(p>przed)efekty.push({t:'⚡ '+EWO[p][0]+': '+BRON[p]+'!',x:CX,y:CY,kol:EWO[p][1],z:110})}
 const roza=(r,ile)=>bonus(r,50*ile,'🌹');
@@ -90,13 +90,13 @@ function ruch(){
   const s=Math.hypot(r.vx,r.vy);if(s>2.2){r.vx*=2.2/s;r.vy*=2.2/s}}
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
   if(d>64)continue;const nx=dx/d,ny=dy/d;a.vx=-nx*2.2;a.vy=-ny*2.2;b.vx=nx*2.2;b.vy=ny*2.2;
-  if(!a.hit&&!b.hit){for(const [r,n] of [[a,b],[b,a]]){const o=r.tarcza>Date.now()?0:Math.round(los(3,8))+poziom(n);r.hp-=o;r.hit=30;if(r.hp<=0)n.st.zabicia++;tekst(o?'-'+o:'🛡️',r,'#fff')}
+  if(!a.hit&&!b.hit){for(const [r,n] of [[a,b],[b,a]]){const o=r.tarcza>Date.now()?0:Math.round(los(3,8))+poziom(n);r.hp-=o;r.hit=30;if(r.hp<=0)n.st.zabicia++;if(!o)tekst('🛡️',r,'#fff')}
    cios();efekty.push({t:'💥',x:(a.x+b.x)/2,y:(a.y+b.y)/2,kol:'#fff',z:20})}}
  for(const r of l)if(r.hp<=0){tekst('☠️',r,'#fff');roboty.delete(r.id)}
  pilnujBota();
  if(!roboty.size)walka=false; // obustronny nokaut: następny gracz nie wygrywa z automatu
  dobierz();
- if(walka&&roboty.size===1&&!kolejka.size){mistrz=[...roboty.values()][0];koniec=Date.now()+4000;walka=false;mistrz.st.wygrane++}}
+ if(walka&&roboty.size===1&&!kolejka.size){mistrz=[...roboty.values()][0];koniec=Date.now()+4000;walka=false;mistrz.st.wygrane++;bonus(mistrz,50,'💪')}} // nagroda za wygraną: +50 HP
 function dobierz(){for(const [id,r] of kolejka){if(roboty.size>=MAX)break;kolejka.delete(id);wpusc(r)}}
 function kolo(px,py,r,kol){x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=kol;x.fill()}
 function trojkat(a,kol){x.fillStyle=kol;x.beginPath();x.moveTo(...a[0]);x.lineTo(...a[1]);x.lineTo(...a[2]);x.fill()}
@@ -182,8 +182,7 @@ function rysuj(czas){ruch();
  kolo(CX,CY,R+9,'#ffd23f');kolo(CX,CY,R+4,'#ff2f87');kolo(CX,CY,R,'#6a2cff');
  x.strokeStyle='#ffffff45';x.lineWidth=2;for(const q of[70,140]){x.beginPath();x.arc(CX,CY,q,0,7);x.stroke()}
  for(const r of roboty.values()){robot(r,r.x,r.y,1,czas);if(r.tarcza>Date.now()){x.strokeStyle='#8ff';x.lineWidth=4;x.beginPath();x.arc(r.x,r.y,50,0,7);x.stroke()}
-  x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);
-  napis(Math.ceil(r.hp),r.x,r.y+49,12);if(r.st.wygrane)napis('🏆'+r.st.wygrane,r.x,r.y-66,16,'#ffd23f')}
+  x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);}
  if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
  else if(mistrz&&roboty.size===1)napis('Napisz START lub daj 5 lajków',CX,CY+150,22,'#ffd23f');
  if(!roboty.size)napis('Napisz START lub daj 5 lajków!',CX,CY,28);
