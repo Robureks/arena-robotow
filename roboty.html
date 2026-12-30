@@ -141,7 +141,7 @@ function tlo(czas){const h=czas/60;
  x.fillStyle=g;x.fillRect(0,0,540,960);
  for(let i=0;i<18;i++){const a=czas/4000+i*Math.PI/9;x.beginPath();x.moveTo(CX,CY);x.arc(CX,CY,800,a,a+.16);x.fillStyle=i%2?'#ffffff22':'#ffe45c22';x.fill()}
  for(let i=0;i<28;i++)kolo((i*137)%540,960-(czas*(.02+i%5*.01)+i*91)%1000,4+i%4*4,`hsla(${(i*47+h)%360},100%,70%,.55)`);}
-const NEWS='❤️ 50 serduszek = +10 HP   •   🌹 Róża = +50 HP   •   ⚡ Co 50 HP = ewolucja i nowa broń   •   💬 Napisz START i walcz!   •   ';
+const NEWS='❤️ 50 serduszek = +10 HP   •   🌹 Róża = +50 HP   •   ⚡ Co 50 HP = ewolucja i nowa broń   •   💬 Napisz START lub daj 5 lajków i walcz!   •   ';
 function wiadomosci(czas){const y=140,h=46;
  x.fillStyle='#fff';x.fillRect(0,y,540,h);x.fillStyle='#ffd23f';x.fillRect(0,y-4,540,4);x.fillRect(0,y+h,540,4);
  x.save();x.beginPath();x.rect(0,y,540,h);x.clip();
@@ -172,11 +172,11 @@ function rysuj(czas){ruch();
   napis(Math.ceil(r.hp),r.x,r.y+49,12);if(r.st.wygrane)napis('🏆'+r.st.wygrane,r.x,r.y-66,16,'#ffd23f')}
  if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
  else if(mistrz&&roboty.size===1)napis('Napisz START lub daj 5 lajków',CX,CY+150,22,'#ffd23f');
- if(!roboty.size)napis('Napisz START, aby wejść!',CX,CY,28);
+ if(!roboty.size)napis('Napisz START lub daj 5 lajków!',CX,CY,28);
  for(const e of [...efekty]){e.y-=.6;napis(e.t,e.x,e.y,e.z>60?30:18,e.kol);if(--e.z<=0)efekty.splice(efekty.indexOf(e),1)}
  wiadomosci(czas);
  x.fillStyle='#120c33dd';x.beginPath();x.roundRect(55,728,430,48,24);x.fill();
- napis('💬 Napisz START = wchodzisz do walki',CX,752,21,'#ffd23f');
+ napis('💬 START lub 5 lajków = wchodzisz do walki',CX,752,21,'#ffd23f');
  x.restore();
  requestAnimationFrame(rysuj)}
 function polacz(){const adres=location.host?(location.protocol==='https:'?'wss://':'ws://')+location.host:'ws://localhost:8787';
