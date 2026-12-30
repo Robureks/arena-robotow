@@ -171,6 +171,30 @@ function ranking(){const top=[...staty.values()].filter(g=>g.zabicia&&g.nazwa!==
   puchar(px+30,226,kol);napis(i+1,px+30,219,13,'#14102e');
   let n=g?g.nazwa:'wolne';if(n.length>11)n=n.slice(0,10)+'…';
   napis(n,px+108,215,17);napis(g?'💀 '+g.zabicia:'💀 0',px+108,240,19,kol)})}
+// autorska arena „Reaktor”: reflektory, plazmowa podłoga z heksów, wirujące pierścienie i wyładowania
+function luk(r,od,dl,kol,gr){x.strokeStyle=kol;x.lineWidth=gr;x.beginPath();x.arc(CX,CY,r,od,od+dl);x.stroke()}
+function reaktor(czas){const t=czas/1000,puls=.5+.5*Math.sin(t*2.5);
+ x.save();x.globalCompositeOperation='lighter';
+ for(const [s,kol] of[[-1,'#00e5ff'],[1,'#ff2fb0']]){const px=CX+s*250,cel=CX-s*40+Math.sin(t*.8+s)*130; // reflektory
+  x.fillStyle=kol+'22';x.beginPath();x.moveTo(px,150);x.lineTo(cel-55,CY+170);x.lineTo(cel+55,CY+170);x.fill()}
+ x.restore();
+ x.save();x.shadowColor='#b14dff';x.shadowBlur=30+puls*30;kolo(CX,CY,R+14,'#12082e');x.restore();
+ const g=x.createRadialGradient(CX,CY,0,CX,CY,R);g.addColorStop(0,'#c46bff');g.addColorStop(.45,'#6a2cff');g.addColorStop(1,'#1b0b5e');kolo(CX,CY,R,g);
+ x.save();x.beginPath();x.arc(CX,CY,R,0,7);x.clip();x.lineWidth=1.5; // heksy rozświetlane falą od środka
+ for(let w=-6;w<=6;w++)for(let k=-6;k<=6;k++){const px=CX+k*42+(w&1)*21,py=CY+w*36,d=Math.hypot(px-CX,py-CY),f=Math.max(0,Math.sin(d/34-t*3));
+  x.beginPath();for(let i=0;i<6;i++){const q=i*Math.PI/3+Math.PI/6;x.lineTo(px+Math.cos(q)*22,py+Math.sin(q)*22)}x.closePath();
+  x.strokeStyle=`rgba(140,240,255,${.07+f**6*.5})`;x.stroke()}
+ x.restore();
+ x.save();x.shadowBlur=14;x.shadowColor='#00e5ff';
+ for(let i=0;i<3;i++)luk(70,t*.9+i*2.09,1.3,'#00e5ff88',4);
+ x.shadowColor='#ff2fb0';for(let i=0;i<6;i++)luk(140,-t*.5+i*1.047,.6,'#ff2fb077',3);
+ kolo(CX,CY,14+puls*6,'#ffffff66'); // rdzeń
+ x.shadowColor='#ffd23f';for(let i=0;i<12;i++)luk(R+8,t*.35+i*.524,.34,i%2?'#ffd23f':'#ff2fb0',9);
+ x.shadowColor='#8ff';luk(R+1,0,7,'#8ff',2);
+ for(let i=0;i<8;i++){const q=-t*.35+i*.785,px=CX+Math.cos(q)*(R+18),py=CY+Math.sin(q)*(R+18);kolo(px,py,5+puls*2,'#fff')} // lampy
+ x.strokeStyle='#bff';x.lineWidth=2; // wyładowania na krawędzi
+ for(let i=0;i<3;i++){const q=Math.floor(t*6)*2.4+i*2.1;x.beginPath();for(let j=0;j<6;j++){const p=R+10+(j%2?11:-3);x.lineTo(CX+Math.cos(q+j*.06)*p,CY+Math.sin(q+j*.06)*p)}x.stroke()}
+ x.restore()}
 function rysuj(czas){ruch();
  tlo(czas);
  x.save();x.translate(CX*(1-SKALA),GORA-56*WYS);x.scale(SKALA,WYS);
@@ -179,8 +203,7 @@ function rysuj(czas){ruch();
  napis(`🤖 ${roboty.size}/${MAX}   ⏳ ${kolejka.size}`,270,116,20);
  if(stan)napis(stan,270,30,18,'#ffd23f');
  ranking();
- kolo(CX,CY,R+9,'#ffd23f');kolo(CX,CY,R+4,'#ff2f87');kolo(CX,CY,R,'#6a2cff');
- x.strokeStyle='#ffffff45';x.lineWidth=2;for(const q of[70,140]){x.beginPath();x.arc(CX,CY,q,0,7);x.stroke()}
+ reaktor(czas);
  for(const r of roboty.values()){robot(r,r.x,r.y,1,czas);if(r.tarcza>Date.now()){x.strokeStyle='#8ff';x.lineWidth=4;x.beginPath();x.arc(r.x,r.y,50,0,7);x.stroke()}
   x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);}
  if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
