@@ -3,7 +3,9 @@
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),MAX=10,CX=270,CY=492,R=215;
 const roboty=new Map(),kolejka=new Map(),efekty=[],staty=new Map(); // staty: cały live, znikają po odświeżeniu strony
-let stan='⚠ Brak połączenia z serwerem',walka=false,koniec=0,mistrz=null,zoom=Math.max(.6,Math.min(1,(+new URLSearchParams(location.search).get('szer')||90)/100)); // ?szer=80 w adresie = 80% szerokości
+let stan='⚠ Brak połączenia z serwerem',walka=false,koniec=0,mistrz=null,zoom=Math.max(.6,Math.min(1,(+new URLSearchParams(location.search).get('szer')||100)/100)); // ?szer=80 w adresie = cały obraz na 80%
+// strefa widoczna na TikToku: tło na cały ekran, gra mniejsza i między nagłówkiem a czatem
+const P=new URLSearchParams(location.search),SKALA=(+P.get('skala')||80)/100,GORA=+P.get('gora')||140,WYS=(+P.get('wys')||90)/100; // skala = szerokość, wys = wysokość, np. ?wys=95&gora=150
 const EWO=[['ROBOT','#9aa7bd'],['BOJOWY','#3ddc84'],['ELITARNY','#38b6ff'],['EPICKI','#b56bff'],['LEGENDARNY','#ffc928'],['MITYCZNY','#ff3d71']];
 const BRON=['pięści','miecz świetlny','działo laserowe','topór i tarcza','dwa złote miecze','trójząb piorunów'];
 const los=(a,b)=>a+Math.random()*(b-a);
@@ -134,8 +136,7 @@ function tlo(czas){const h=czas/60;
  const g=x.createLinearGradient(0,0,540,960);[0,.5,1].forEach((q,i)=>g.addColorStop(q,`hsl(${(h+i*90)%360},85%,42%)`));
  x.fillStyle=g;x.fillRect(0,0,540,960);
  for(let i=0;i<18;i++){const a=czas/4000+i*Math.PI/9;x.beginPath();x.moveTo(CX,CY);x.arc(CX,CY,800,a,a+.16);x.fillStyle=i%2?'#ffffff22':'#ffe45c22';x.fill()}
- for(let i=0;i<28;i++)kolo((i*137)%540,960-(czas*(.02+i%5*.01)+i*91)%1000,4+i%4*4,`hsla(${(i*47+h)%360},100%,70%,.55)`);
- x.fillStyle='#0b082099';x.fillRect(0,56,540,84)} // ciemny pas pod tytułem
+ for(let i=0;i<28;i++)kolo((i*137)%540,960-(czas*(.02+i%5*.01)+i*91)%1000,4+i%4*4,`hsla(${(i*47+h)%360},100%,70%,.55)`);}
 const NEWS='❤️ 50 serduszek = +10 HP   •   🌹 Róża = +50 HP   •   ⚡ Co 50 HP = ewolucja i nowa broń   •   💬 Napisz START i walcz!   •   ';
 function wiadomosci(czas){const y=140,h=46;
  x.fillStyle='#fff';x.fillRect(0,y,540,h);x.fillStyle='#ffd23f';x.fillRect(0,y-4,540,4);x.fillRect(0,y+h,540,4);
@@ -154,6 +155,8 @@ function ranking(){const top=[...staty.values()].filter(g=>g.zabicia).sort((a,b)
   napis(n,px+108,215,17);napis(g?'💀 '+g.zabicia:'💀 0',px+108,240,19,kol)})}
 function rysuj(czas){ruch();
  tlo(czas);
+ x.save();x.translate(CX*(1-SKALA),GORA-56*WYS);x.scale(SKALA,WYS);
+ x.fillStyle='#0b082099';x.fillRect(0,56,540,84); // ciemny pas pod tytułem
  napis('⚔️ ARENA ROBOTÓW ⚔️',270,78,30,'#ffd23f');
  napis(`🤖 ${roboty.size}/${MAX}   ⏳ ${kolejka.size}`,270,116,20);
  if(stan)napis(stan,270,30,18,'#ffd23f');
@@ -169,6 +172,7 @@ function rysuj(czas){ruch();
  wiadomosci(czas);
  x.fillStyle='#120c33dd';x.beginPath();x.roundRect(55,728,430,48,24);x.fill();
  napis('💬 Napisz START = wchodzisz do walki',CX,752,21,'#ffd23f');
+ x.restore();
  requestAnimationFrame(rysuj)}
 function polacz(){const adres=location.host?(location.protocol==='https:'?'wss://':'ws://')+location.host:'ws://localhost:8787';
  const ws=new WebSocket(adres);let puls;
