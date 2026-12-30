@@ -205,14 +205,18 @@ function rysuj(czas){ruch();
  ranking();
  reaktor(czas);
  for(const r of roboty.values()){robot(r,r.x,r.y,1,czas);if(r.tarcza>Date.now()){x.strokeStyle='#8ff';x.lineWidth=4;x.beginPath();x.arc(r.x,r.y,50,0,7);x.stroke()}
-  x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);}
+  // pasek życia z dużą liczbą HP
+  x.fillStyle='#000d';x.beginPath();x.roundRect(r.x-36,r.y+40,72,22,7);x.fill();
+  x.fillStyle=r.hp>120?'#1e9e4a':'#d62f3c';x.beginPath();x.roundRect(r.x-34,r.y+42,Math.max(4,Math.min(68,r.hp*68/300)),18,5);x.fill();
+  x.font='900 18px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=4;x.lineJoin='round';x.strokeStyle='#000';
+  x.strokeText(Math.ceil(r.hp),r.x,r.y+52);x.fillStyle='#fff';x.fillText(Math.ceil(r.hp),r.x,r.y+52)}
  if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
  else if(mistrz&&roboty.size===1)napis('Napisz START lub daj 5 lajków',CX,CY+150,22,'#ffd23f');
  if(!roboty.size)napis('Napisz START lub daj 5 lajków!',CX,CY,28);
  for(const e of [...efekty]){e.y-=.6;napis(e.t,e.x,e.y,e.z>60?30:18,e.kol);if(--e.z<=0)efekty.splice(efekty.indexOf(e),1)}
  wiadomosci(czas);
- x.fillStyle='#120c33dd';x.beginPath();x.roundRect(55,728,430,48,24);x.fill();
- napis('💬 START lub 5 lajków = wchodzisz do walki',CX,752,21,'#ffd23f');
+ x.fillStyle='#120c33dd';x.beginPath();x.roundRect(12,726,516,52,26);x.fill();
+ napis('💬 START lub 5 lajków = wchodzisz do walki',CX,752,20,'#ffd23f');
  x.restore();
  requestAnimationFrame(rysuj)}
 function polacz(){const adres=location.host?(location.protocol==='https:'?'wss://':'ws://')+location.host:'ws://localhost:8787';
