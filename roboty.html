@@ -9,25 +9,37 @@ const BRON=['pięści','miecz świetlny','działo laserowe','topór i tarcza','d
 const los=(a,b)=>a+Math.random()*(b-a);
 function dopasuj(){const s=zoom*Math.min(innerWidth/540,innerHeight/960);c.style.width=540*s+'px';c.style.height=960*s+'px'}
 onresize=dopasuj;dopasuj();
-// dźwięk (generowany w przeglądarce): spokojne tło i odgłosy walki; klawisz M = wycisz
+// dźwięk (generowany w przeglądarce): bojowa muzyka, ciosy i ewolucja; klawisz M = wycisz
 const AC=window.AudioContext||window.webkitAudioContext,au=AC?new AC():null;
-let glos,szum,akord=0,ostatni=0,cisza=false;
+let glos,szum,krok=0,nast=0,ostatni=0,ostatniaEwo=0,cisza=false;
 function ton(f,start,czas,sila,typ='sine',atak=.01,fk=f){const o=au.createOscillator(),g=au.createGain();
  o.type=typ;o.frequency.setValueAtTime(f,start);o.frequency.exponentialRampToValueAtTime(fk,start+czas);
  g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(sila,start+atak);g.gain.exponentialRampToValueAtTime(.0001,start+czas);
  o.connect(g).connect(glos);o.start(start);o.stop(start+czas)}
-function tloDzwiek(){if(au.state!=='running')return;const t=au.currentTime;
- const a=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]][akord++%4];
- for(const f of a)ton(f,t,9,.035,'sine',3);
- [0,2,4,6].forEach((s,i)=>ton(a[i%3]*2,t+s,1.8,.025,'triangle',.05))}
+function trzask(start,czas,sila){const b=au.createBufferSource(),g=au.createGain();b.buffer=szum;
+ g.gain.setValueAtTime(sila,start);g.gain.exponentialRampToValueAtTime(.0001,start+czas);b.connect(g).connect(glos);b.start(start)}
+// muzyka: 150 uderzeń na minutę, takt = 16 kroków, pętla z 4 taktów
+const KROK=.1,BASY=[110,110,87.3,98]; // A, A, F, G
+function muzyka(){if(au.state!=='running')return;
+ if(nast<au.currentTime)nast=au.currentTime+.05;
+ while(nast<au.currentTime+1.2){const k=krok%16,bas=BASY[(krok>>4)%4],t=nast;
+  if(k%4===0)ton(150,t,.14,.22,'sine',.005,45);                 // bęben
+  if(k%8===4)trzask(t,.09,.11);                                 // werbel
+  if(k%2===1)trzask(t,.025,.03);                                // talerz
+  if(k%2===0)ton(k%8===6?bas*2:bas,t,.17,.06,'sawtooth');       // galopujący bas
+  if(k===0||k===3||k===6||k===10)ton(bas*[4,4.76,6,4][[0,3,6,10].indexOf(k)],t,.22,.03,'square'); // motyw
+  nast+=KROK;krok++}}
+function ewolucja(p){if(!au||au.state!=='running')return;const t=Math.max(au.currentTime,ostatniaEwo);ostatniaEwo=t+.8;
+ ton(200,t,.45,.1,'sawtooth',.2,1200);                          // ładowanie mocy
+ [523,659,784,1047].forEach((f,i)=>ton(f*(1+p*.06),t+.35+i*.09,i===3?.6:.14,.12,'square'));
+ trzask(t+.62,.1,.2)}
 function cios(){if(!au||au.state!=='running')return;const t=au.currentTime;if(t-ostatni<.09)return;ostatni=t;
  ton(160,t,.18,.3,'sine',.005,45); // uderzenie
  ton(los(900,1400),t,.12,.05,'square',.002,300); // brzęk metalu
- const b=au.createBufferSource(),g=au.createGain();b.buffer=szum;
- g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);b.connect(g).connect(glos);b.start(t)}
-if(au){glos=au.createGain();glos.connect(au.destination);
+ trzask(t,.08,.18)}
+if(au){glos=au.createGain();const ogr=au.createDynamicsCompressor();glos.connect(ogr).connect(au.destination); // ogranicznik: bez trzasków
  szum=au.createBuffer(1,au.sampleRate*.1,au.sampleRate);const d=szum.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- let gra=false;const start=()=>{if(!gra&&au.state==='running'){gra=true;tloDzwiek();setInterval(tloDzwiek,8000)}};
+ let gra=false;const start=()=>{if(!gra&&au.state==='running'){gra=true;muzyka();setInterval(muzyka,200)}};
  au.onstatechange=start;start();
  // przeglądarka może blokować dźwięk do pierwszego kliknięcia lub klawisza
  for(const z of['pointerdown','keydown'])addEventListener(z,()=>au.resume())}
@@ -45,6 +57,7 @@ function tekst(t,r,kol){efekty.push({t,x:r.x,y:r.y-40,kol,z:60})}
 const poziom=r=>Math.min(5,Math.floor(r.zdobyte/50));
 function bonus(r,hp,opis){const przed=poziom(r);r.hp+=hp;r.zdobyte+=hp;if(!roboty.has(r.id))return;
  tekst(opis+' +'+hp+' HP',r,'#ff7aa8');const p=poziom(r);
+ if(p>przed)ewolucja(p);
  if(p>przed)efekty.push({t:'⚡ '+EWO[p][0]+': '+BRON[p]+'!',x:CX,y:CY,kol:EWO[p][1],z:110})}
 const roza=(r,ile)=>bonus(r,50*ile,'🌹');
 function serca(r,ile){r.serca+=ile;const n=Math.floor(r.serca/50);if(!n)return;r.serca%=50;bonus(r,10*n,'❤️')}
