@@ -2,7 +2,7 @@
 <style>html,body{margin:0;height:100%;background:#0b0820;overflow:hidden}body{display:flex}canvas{display:block;margin:auto;flex:none}</style></head><body><canvas id="c" width="540" height="960"></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),MAX=10,CX=270,CY=492,R=215;
-const roboty=new Map(),kolejka=new Map(),efekty=[],staty=new Map(); // staty: cały live, znikają po odświeżeniu strony
+const polubienia=new Map(),roboty=new Map(),kolejka=new Map(),efekty=[],staty=new Map(); // staty: cały live, znikają po odświeżeniu strony
 let stan='⚠ Brak połączenia z serwerem',walka=false,koniec=0,mistrz=null,zoom=Math.max(.6,Math.min(1,(+new URLSearchParams(location.search).get('szer')||100)/100)); // ?szer=80 w adresie = cały obraz na 80%
 // strefa widoczna na TikToku: tło na cały ekran, gra mniejsza i między nagłówkiem a czatem
 const P=new URLSearchParams(location.search),SKALA=(+P.get('skala')||80)/100,GORA=+P.get('gora')||140,WYS=(+P.get('wys')||90)/100; // skala = szerokość, wys = wysokość, np. ?wys=95&gora=150
@@ -65,9 +65,12 @@ const roza=(r,ile)=>bonus(r,50*ile,'🌹');
 function serca(r,ile){r.serca+=ile;const n=Math.floor(r.serca/50);if(!n)return;r.serca%=50;bonus(r,10*n,'❤️')}
 function obraz(d){
  if(!d.id)return;
- // na arenę wchodzi się wyłącznie po napisaniu "start"
+ // na arenę wchodzi się po napisaniu "start" albo po 5 lajkach
  if(d.typ==='czat'){if(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'').match(/s+t+a+r+t+/))postac(d.id,d.zdjecie,d.nazwa||d.nick);return}
- const r=znajdz(d.id);if(!r)return;
+ const r=znajdz(d.id);
+ // drugie wejście: 5 lajków (liczone od ostatniej śmierci)
+ if(!r){if(d.typ==='lajki'){const n=(polubienia.get(d.id)||0)+(+d.ile||0);
+   if(n<5)polubienia.set(d.id,n);else{polubienia.delete(d.id);postac(d.id,d.zdjecie,d.nazwa||d.nick)}}return}
  if(d.typ==='lajki')serca(r,+d.ile||0);if(d.typ==='roza')roza(r,+d.ile||1)}
 function ruch(){
  const l=[...roboty.values()];
@@ -168,7 +171,7 @@ function rysuj(czas){ruch();
   x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);
   napis(Math.ceil(r.hp),r.x,r.y+49,12);if(r.st.wygrane)napis('🏆'+r.st.wygrane,r.x,r.y-66,16,'#ffd23f')}
  if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
- else if(mistrz&&roboty.size===1)napis('Czekam na rywali: napisz START',CX,CY+150,22,'#ffd23f');
+ else if(mistrz&&roboty.size===1)napis('Napisz START lub daj 5 lajków',CX,CY+150,22,'#ffd23f');
  if(!roboty.size)napis('Napisz START, aby wejść!',CX,CY,28);
  for(const e of [...efekty]){e.y-=.6;napis(e.t,e.x,e.y,e.z>60?30:18,e.kol);if(--e.z<=0)efekty.splice(efekty.indexOf(e),1)}
  wiadomosci(czas);
