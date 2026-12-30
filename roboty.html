@@ -6,8 +6,8 @@ const polubienia=new Map(),roboty=new Map(),kolejka=new Map(),efekty=[],staty=ne
 let stan='⚠ Brak połączenia z serwerem',walka=false,koniec=0,mistrz=null,zoom=Math.max(.6,Math.min(1,(+new URLSearchParams(location.search).get('szer')||100)/100)); // ?szer=80 w adresie = cały obraz na 80%
 // strefa widoczna na TikToku: tło na cały ekran, gra mniejsza i między nagłówkiem a czatem
 const P=new URLSearchParams(location.search),SKALA=(+P.get('skala')||80)/100,GORA=+P.get('gora')||140,WYS=(+P.get('wys')||90)/100; // skala = szerokość, wys = wysokość, np. ?wys=95&gora=150
-const EWO=[['ROBOT','#9aa7bd'],['BOJOWY','#3ddc84'],['ELITARNY','#38b6ff'],['EPICKI','#b56bff'],['LEGENDARNY','#ffc928'],['MITYCZNY','#ff3d71']];
-const BRON=['pięści','miecz świetlny','działo laserowe','topór i tarcza','dwa złote miecze','trójząb piorunów'];
+const EWO=[['ROBOT','#9aa7bd'],['BOJOWY','#3ddc84'],['ELITARNY','#38b6ff'],['EPICKI','#b56bff'],['LEGENDARNY','#ffc928'],['MITYCZNY','#ff3d71'],['TYTAN','#00f5ff'],['INFERNO','#ff6b00'],['OMEGA','#fff275']];
+const BRON=['pięści','miecz świetlny','działo laserowe','topór i tarcza','dwa złote miecze','trójząb piorunów','działa naramienne','ognista aura','skrzydła energii i burza piorunów'];
 const los=(a,b)=>a+Math.random()*(b-a);
 function dopasuj(){const v=window.visualViewport,s=zoom*Math.min((v?v.width:innerWidth)/540,(v?v.height:innerHeight)/960);c.style.width=540*s+'px';c.style.height=960*s+'px'}
 onresize=dopasuj;window.visualViewport?.addEventListener('resize',dopasuj);dopasuj();
@@ -56,7 +56,7 @@ function postac(id,foto,nazwa){let r=znajdz(id);
 function wpusc(r){const a=los(0,7),d=los(0,R-45),k=los(0,7);
  Object.assign(r,{x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d,vx:Math.cos(k)*1.6,vy:Math.sin(k)*1.6});roboty.set(r.id,r);if(roboty.size>1){walka=true;mistrz=null;koniec=0}tekst('⚡ '+r.st.nazwa.slice(0,14),r,'#ffd23f')}
 function tekst(t,r,kol){efekty.push({t,x:r.x,y:r.y-40,kol,z:60})}
-const poziom=r=>Math.min(5,Math.floor(r.zdobyte/50));
+const poziom=r=>Math.min(8,Math.floor(r.zdobyte/50));
 function bonus(r,hp,opis){const przed=poziom(r);r.hp+=hp;r.zdobyte+=hp;if(!roboty.has(r.id))return;
  tekst(opis+' +'+hp+' HP',r,'#ff7aa8');const p=poziom(r);
  if(p>przed)ewolucja(p);
@@ -109,7 +109,7 @@ function bron(p,czas){x.save();x.shadowBlur=12;x.rotate(Math.sin(czas/160)*.12);
  if(p===3){linia([[36,24],[50,-34]],'#c9a26b',5);trojkat([[47,-36],[70,-30],[52,-10]],'#e6d4ff');trojkat([[50,-34],[30,-36],[46,-16]],'#e6d4ff');
   kolo(-40,6,17,'#b56bff');kolo(-40,6,9,'#fff')}
  if(p===4){miecz(1,'#ffc928');miecz(-1,'#ffc928')}
- if(p===5){linia([[42,30],[46,-40]],'#ffe45c',6);linia([[32,-48],[34,-32],[58,-32],[60,-48]],'#ffe45c',5);linia([[46,-32],[46,-56]],'#ffe45c',5);
+ if(p>=5){linia([[42,30],[46,-40]],'#ffe45c',6);linia([[32,-48],[34,-32],[58,-32],[60,-48]],'#ffe45c',5);linia([[46,-32],[46,-56]],'#ffe45c',5);
   for(const s of[-1,1])linia([[s*34,-20],[s*52,-30],[s*46,-42],[s*64,-52]],'#8ff',3)}
  x.restore()}
 // mech w stylu transformera: nogi, ramiona z kołami, klatka ze zdjęciem, hełm z wizjerem
@@ -118,8 +118,14 @@ const lustro=(pkt,s)=>pkt.map(([a,b])=>[a*s,b]);
 function dodatki(p,kol,czas){ // pod pancerzem
  if(p>=2)for(const s of[-1,1])trojkat([[s*16,24],[s*30,24],[s*25,42+Math.sin(czas/60)*7]],'#ff9f1c'); // silniki
  if(p>=3)for(const s of[-1,1]){blacha(lustro([[20,-12],[64,-44],[54,-14]],s),kol);blacha(lustro([[20,-2],[58,-6],[30,16]],s),'#dfe6f2')} // skrzydła
- if(p===5)for(let i=0;i<3;i++){const a=czas/300+i*2.1;kolo(Math.cos(a)*56,Math.sin(a)*56,5,'#fff')}}
-function robot(r,px,py,sk,czas){const p=poziom(r),kol=p===5?`hsl(${czas/8%360},95%,60%)`:EWO[p][1],stal='#56627a',jasny=r.hit>22?'#fff':kol;
+ if(p>=5)for(let i=0;i<3;i++){const a=czas/300+i*2.1;kolo(Math.cos(a)*56,Math.sin(a)*56,5,'#fff')}
+ if(p>=6)for(const s of[-1,1]){blacha(lustro([[18,-30],[30,-32],[34,-62],[22,-60]],s),'#56627a');kolo(s*28,-65,4+Math.sin(czas/80)*2,'#8ff')} // działa naramienne
+ if(p>=7)for(let i=0;i<10;i++){const a=i*Math.PI/5+czas/700,d=60+Math.sin(czas/90+i)*9; // płomienie
+  trojkat([[Math.cos(a-.18)*44,Math.sin(a-.18)*44],[Math.cos(a)*d,Math.sin(a)*d],[Math.cos(a+.18)*44,Math.sin(a+.18)*44]],i%2?'#ff6b00':'#ffd23f')}
+ if(p>=8){for(const s of[-1,1])for(let i=0;i<3;i++)trojkat([[s*24,-16+i*10],[s*(86-i*9),-52+i*30],[s*30,-4+i*10]],`hsl(${czas/6+i*40},100%,65%)`); // skrzydła energii
+  for(let i=0;i<4;i++){const a=czas/200+i*1.57,c=Math.cos(a),n=Math.sin(a);linia([[c*48,n*48],[c*62-n*8,n*62+c*8],[c*66+n*6,n*66-c*6],[c*80,n*80]],'#fff',3)}}}
+function robot(r,px,py,sk,czas){const p=poziom(r),kol=p===5||p===8?`hsl(${czas/8%360},95%,60%)`:EWO[p][1],stal='#56627a',jasny=r.hit>22?'#fff':kol;
+ sk*=1+Math.max(0,p-5)*.08; // najwyższe poziomy są większe
  x.save();x.translate(px,py);x.scale(sk,sk);x.shadowColor=kol;x.shadowBlur=6+p*4;
  dodatki(p,kol,czas);
  for(const s of[-1,1]){
