@@ -9,6 +9,29 @@ const BRON=['pięści','miecz świetlny','działo laserowe','topór i tarcza','d
 const los=(a,b)=>a+Math.random()*(b-a);
 function dopasuj(){const s=zoom*Math.min(innerWidth/540,innerHeight/960);c.style.width=540*s+'px';c.style.height=960*s+'px'}
 onresize=dopasuj;dopasuj();
+// dźwięk (generowany w przeglądarce): spokojne tło i odgłosy walki; klawisz M = wycisz
+const AC=window.AudioContext||window.webkitAudioContext,au=AC?new AC():null;
+let glos,szum,akord=0,ostatni=0,cisza=false;
+function ton(f,start,czas,sila,typ='sine',atak=.01,fk=f){const o=au.createOscillator(),g=au.createGain();
+ o.type=typ;o.frequency.setValueAtTime(f,start);o.frequency.exponentialRampToValueAtTime(fk,start+czas);
+ g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(sila,start+atak);g.gain.exponentialRampToValueAtTime(.0001,start+czas);
+ o.connect(g).connect(glos);o.start(start);o.stop(start+czas)}
+function tloDzwiek(){if(au.state!=='running')return;const t=au.currentTime;
+ const a=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]][akord++%4];
+ for(const f of a)ton(f,t,9,.035,'sine',3);
+ [0,2,4,6].forEach((s,i)=>ton(a[i%3]*2,t+s,1.8,.025,'triangle',.05))}
+function cios(){if(!au||au.state!=='running')return;const t=au.currentTime;if(t-ostatni<.09)return;ostatni=t;
+ ton(160,t,.18,.3,'sine',.005,45); // uderzenie
+ ton(los(900,1400),t,.12,.05,'square',.002,300); // brzęk metalu
+ const b=au.createBufferSource(),g=au.createGain();b.buffer=szum;
+ g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);b.connect(g).connect(glos);b.start(t)}
+if(au){glos=au.createGain();glos.connect(au.destination);
+ szum=au.createBuffer(1,au.sampleRate*.1,au.sampleRate);const d=szum.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ let gra=false;const start=()=>{if(!gra&&au.state==='running'){gra=true;tloDzwiek();setInterval(tloDzwiek,8000)}};
+ au.onstatechange=start;start();
+ // przeglądarka może blokować dźwięk do pierwszego kliknięcia lub klawisza
+ for(const z of['pointerdown','keydown'])addEventListener(z,()=>au.resume())}
+function wycisz(){if(!au)return;cisza=!cisza;glos.gain.value=cisza?0:1}
 function napis(t,px,py,roz,kol='#fff'){x.font=`900 ${roz}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=kol;x.fillText(t,px,py,430)}
 const znajdz=id=>roboty.get(id)||kolejka.get(id);
 function postac(id,foto,nazwa){let r=znajdz(id);
@@ -44,8 +67,9 @@ function ruch(){
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
   if(d>64)continue;const nx=dx/d,ny=dy/d;a.vx=-nx*2.2;a.vy=-ny*2.2;b.vx=nx*2.2;b.vy=ny*2.2;
   if(!a.hit&&!b.hit){for(const [r,n] of [[a,b],[b,a]]){const o=Math.round(los(3,8))+poziom(n);r.hp-=o;r.hit=30;if(r.hp<=0)n.st.zabicia++;tekst('-'+o,r,'#fff')}
-   efekty.push({t:'💥',x:(a.x+b.x)/2,y:(a.y+b.y)/2,kol:'#fff',z:20})}}
+   cios();efekty.push({t:'💥',x:(a.x+b.x)/2,y:(a.y+b.y)/2,kol:'#fff',z:20})}}
  for(const r of l)if(r.hp<=0){tekst('☠️',r,'#fff');roboty.delete(r.id)}
+ if(!roboty.size)walka=false; // obustronny nokaut: następny gracz nie wygrywa z automatu
  dobierz();
  if(walka&&roboty.size===1&&!kolejka.size){mistrz=[...roboty.values()][0];koniec=Date.now()+6000;mistrz.st.wygrane++}}
 function dobierz(){for(const [id,r] of kolejka){if(roboty.size>=MAX)break;kolejka.delete(id);wpusc(r)}}
@@ -138,8 +162,9 @@ function polacz(){const adres=location.host?(location.protocol==='https:'?'wss:/
  ws.onopen=()=>{stan='⏳ Czekam na live';puls=setInterval(()=>ws.send('ping'),60000)}; // żeby Render nie usypiał gry
  ws.onmessage=e=>{stan='';obraz(JSON.parse(e.data))};
  ws.onclose=()=>{clearInterval(puls);stan='⚠ Brak połączenia z serwerem';setTimeout(polacz,3000)}}
-// testy z klawiatury: D = 8 botów, R = róża, S = 50 serc, - i + = rozmiar
+// testy z klawiatury: D = 8 botów, R = róża, S = 50 serc, - i + = rozmiar, M = dźwięk
 onkeydown=e=>{const k=e.key.toLowerCase(),l=[...roboty.values()],r=l[Math.random()*l.length|0];
+ if(k==='m')wycisz();
  if(k==='d')for(let i=0;i<8;i++)postac('bot'+Math.random(),null,'Bot '+(staty.size+1));
  if(k==='r'&&r)roza(r,1);if(k==='s'&&r)serca(r,50);
  if(k==='-'||k==='+'||k==='='){zoom=Math.max(.6,Math.min(1,zoom+(k==='-'?-.03:.03)));dopasuj()}};
