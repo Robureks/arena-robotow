@@ -35,6 +35,9 @@ live.on(WebcastEvent.GIFT, d => {
   const roza = String(d.giftId) === '5655' || d.gift?.name === 'Rose';
   const seria = (d.gift?.type ?? d.giftType) === 1 && !d.repeatEnd; // czekamy na koniec serii
   if (roza && !seria) wyslij({ typ: 'roza', ...gracz(d.user), ile: Number(d.repeatCount) || 1 });
+  const nazwaPrezentu = d.gift?.name || d.giftName;
+  const serduszko = String(d.giftId) === '5487' || nazwaPrezentu === 'Finger Heart';
+  if (serduszko && !seria) wyslij({ typ: 'tarcza', ...gracz(d.user), ile: Number(d.repeatCount) || 1 });
 });
 
 let czeka = false;

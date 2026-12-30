@@ -62,6 +62,13 @@ function bonus(r,hp,opis){const przed=poziom(r);r.hp+=hp;r.zdobyte+=hp;if(!robot
  if(p>przed)ewolucja(p);
  if(p>przed)efekty.push({t:'⚡ '+EWO[p][0]+': '+BRON[p]+'!',x:CX,y:CY,kol:EWO[p][1],z:110})}
 const roza=(r,ile)=>bonus(r,50*ile,'🌹');
+function tarcza(r,ile){r.tarcza=Math.max(Date.now(),r.tarcza||0)+10000*ile;if(roboty.has(r.id))tekst('🛡️ TARCZA',r,'#8ff')}
+let samotny=0; // od kiedy gracz stoi sam na arenie
+function pilnujBota(){const l=[...roboty.values()];
+ if(l.length!==1||kolejka.size){samotny=0;return}
+ if(l[0].id==='bot:auto'){roboty.delete('bot:auto');walka=false;samotny=0;return} // bot nie zostaje sam
+ if(!samotny)samotny=Date.now();
+ else if(Date.now()-samotny>=5000){samotny=0;postac('bot:auto',null,'🤖 Bot')}}
 function serca(r,ile){r.serca+=ile;const n=Math.floor(r.serca/50);if(!n)return;r.serca%=50;bonus(r,10*n,'❤️')}
 function obraz(d){
  if(!d.id)return;
@@ -71,7 +78,7 @@ function obraz(d){
  // drugie wejście: 5 lajków (liczone od ostatniej śmierci)
  if(!r){if(d.typ==='lajki'){const n=(polubienia.get(d.id)||0)+(+d.ile||0);
    if(n<5)polubienia.set(d.id,n);else{polubienia.delete(d.id);postac(d.id,d.zdjecie,d.nazwa||d.nick)}}return}
- if(d.typ==='lajki')serca(r,+d.ile||0);if(d.typ==='roza')roza(r,+d.ile||1)}
+ if(d.typ==='lajki')serca(r,+d.ile||0);if(d.typ==='roza')roza(r,+d.ile||1);if(d.typ==='tarcza')tarcza(r,+d.ile||1)}
 function ruch(){
  const l=[...roboty.values()];
  for(const r of l){r.x+=r.vx;r.y+=r.vy;if(r.hit)r.hit--;
@@ -83,9 +90,10 @@ function ruch(){
   const s=Math.hypot(r.vx,r.vy);if(s>2.2){r.vx*=2.2/s;r.vy*=2.2/s}}
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
   if(d>64)continue;const nx=dx/d,ny=dy/d;a.vx=-nx*2.2;a.vy=-ny*2.2;b.vx=nx*2.2;b.vy=ny*2.2;
-  if(!a.hit&&!b.hit){for(const [r,n] of [[a,b],[b,a]]){const o=Math.round(los(3,8))+poziom(n);r.hp-=o;r.hit=30;if(r.hp<=0)n.st.zabicia++;tekst('-'+o,r,'#fff')}
+  if(!a.hit&&!b.hit){for(const [r,n] of [[a,b],[b,a]]){const o=r.tarcza>Date.now()?0:Math.round(los(3,8))+poziom(n);r.hp-=o;r.hit=30;if(r.hp<=0)n.st.zabicia++;tekst(o?'-'+o:'🛡️',r,'#fff')}
    cios();efekty.push({t:'💥',x:(a.x+b.x)/2,y:(a.y+b.y)/2,kol:'#fff',z:20})}}
  for(const r of l)if(r.hp<=0){tekst('☠️',r,'#fff');roboty.delete(r.id)}
+ pilnujBota();
  if(!roboty.size)walka=false; // obustronny nokaut: następny gracz nie wygrywa z automatu
  dobierz();
  if(walka&&roboty.size===1&&!kolejka.size){mistrz=[...roboty.values()][0];koniec=Date.now()+4000;walka=false;mistrz.st.wygrane++}}
@@ -141,7 +149,7 @@ function tlo(czas){const h=czas/60;
  x.fillStyle=g;x.fillRect(0,0,540,960);
  for(let i=0;i<18;i++){const a=czas/4000+i*Math.PI/9;x.beginPath();x.moveTo(CX,CY);x.arc(CX,CY,800,a,a+.16);x.fillStyle=i%2?'#ffffff22':'#ffe45c22';x.fill()}
  for(let i=0;i<28;i++)kolo((i*137)%540,960-(czas*(.02+i%5*.01)+i*91)%1000,4+i%4*4,`hsla(${(i*47+h)%360},100%,70%,.55)`);}
-const NEWS='❤️ 50 serduszek = +10 HP   •   🌹 Róża = +50 HP   •   ⚡ Co 50 HP = ewolucja i nowa broń   •   💬 Napisz START lub daj 5 lajków i walcz!   •   ';
+const NEWS='❤️ 50 serduszek = +10 HP   •   🌹 Róża = +50 HP   •   🫰 Finger Heart = tarcza na 10 s   •   ⚡ Co 50 HP = ewolucja i nowa broń   •   💬 Napisz START lub daj 5 lajków i walcz!   •   ';
 function wiadomosci(czas){const y=140,h=46;
  x.fillStyle='#fff';x.fillRect(0,y,540,h);x.fillStyle='#ffd23f';x.fillRect(0,y-4,540,4);x.fillRect(0,y+h,540,4);
  x.save();x.beginPath();x.rect(0,y,540,h);x.clip();
@@ -151,7 +159,7 @@ function puchar(px,py,kol){x.save();x.translate(px,py);x.shadowColor=kol;x.shado
  for(const s of[-1,1]){x.strokeStyle=kol;x.lineWidth=3;x.beginPath();x.arc(s*12,-8,6,0,7);x.stroke()}
  x.fillStyle=kol;x.beginPath();x.moveTo(-13,-18);x.lineTo(13,-18);x.quadraticCurveTo(12,6,0,7);x.quadraticCurveTo(-12,6,-13,-18);x.fill();
  x.fillRect(-3,5,6,9);x.fillRect(-11,13,22,6);x.restore()}
-function ranking(){const top=[...staty.values()].filter(g=>g.zabicia).sort((a,b)=>b.zabicia-a.zabicia).slice(0,3);
+function ranking(){const top=[...staty.values()].filter(g=>g.zabicia&&g.nazwa!=='🤖 Bot').sort((a,b)=>b.zabicia-a.zabicia).slice(0,3);
  [[185,'#ffc928'],[10,'#d5dde8'],[360,'#e0894a']].forEach(([px,kol],i)=>{const g=top[i]; // 1. miejsce w środku
   x.fillStyle='#120c33e6';x.beginPath();x.roundRect(px,196,170,62,14);x.fill();x.strokeStyle=kol;x.lineWidth=3;x.stroke();
   puchar(px+30,226,kol);napis(i+1,px+30,219,13,'#14102e');
@@ -167,7 +175,7 @@ function rysuj(czas){ruch();
  ranking();
  kolo(CX,CY,R+9,'#ffd23f');kolo(CX,CY,R+4,'#ff2f87');kolo(CX,CY,R,'#6a2cff');
  x.strokeStyle='#ffffff45';x.lineWidth=2;for(const q of[70,140]){x.beginPath();x.arc(CX,CY,q,0,7);x.stroke()}
- for(const r of roboty.values()){robot(r,r.x,r.y,1,czas);
+ for(const r of roboty.values()){robot(r,r.x,r.y,1,czas);if(r.tarcza>Date.now()){x.strokeStyle='#8ff';x.lineWidth=4;x.beginPath();x.arc(r.x,r.y,50,0,7);x.stroke()}
   x.fillStyle='#000a';x.fillRect(r.x-30,r.y+41,60,14);x.fillStyle=r.hp>120?'#2fbf5f':'#e8404a';x.fillRect(r.x-30,r.y+41,Math.min(60,r.hp*.2),14);
   napis(Math.ceil(r.hp),r.x,r.y+49,12);if(r.st.wygrane)napis('🏆'+r.st.wygrane,r.x,r.y-66,16,'#ffd23f')}
  if(mistrz&&Date.now()<koniec)napis('👑 ZWYCIĘZCA 👑',CX,CY-150,34,'#ffd23f');
@@ -188,7 +196,7 @@ function polacz(){const adres=location.host?(location.protocol==='https:'?'wss:/
 onkeydown=e=>{const k=e.key.toLowerCase(),l=[...roboty.values()],r=l[Math.random()*l.length|0];
  if(k==='m')wycisz();
  if(k==='d')for(let i=0;i<8;i++)postac('bot'+Math.random(),null,'Bot '+(staty.size+1));
- if(k==='r'&&r)roza(r,1);if(k==='s'&&r)serca(r,50);
+ if(k==='r'&&r)roza(r,1);if(k==='f'&&r)tarcza(r,1);if(k==='s'&&r)serca(r,50);
  if(k==='-'||k==='+'||k==='='){zoom=Math.max(.6,Math.min(1,zoom+(k==='-'?-.03:.03)));dopasuj()}};
 polacz();requestAnimationFrame(rysuj);
 </script></body></html>
