@@ -161,6 +161,7 @@ function ranking(){r.textContent='';const t=[...staty.values()].sort((a,b)=>b.n-
   e.append((i+1)+'. '+(k?k.nazwa:'—'),document.createElement('br'),k?'zabójstwa: '+k.n:' ');r.append(e)}}
 ranking();
 function obraz(d){if(d.typ==='live'){if(d.pokoj!==pokoj){pokoj=d.pokoj;staty.clear();zapisz();ranking()}return}
+ if(d.typ==='czat'){if(String(d.tekst||'').toLowerCase().replace(/[^\p{L}]/gu,'')==='start')dodaj(d.id,d.zdjecie,d.nazwa);return}
  const p=gracze.get(d.id),n=+d.ile||1;
  if(!p){if(d.typ==='lajki'){const s=(lajki.get(d.id)||0)+n;if(s<5)lajki.set(d.id,s);else{lajki.delete(d.id);dodaj(d.id,d.zdjecie,d.nazwa)}}return}
  if(d.typ==='lajki'){const s=p.serca;p.serca+=n;p.hp+=20*(Math.floor(p.serca/50)-Math.floor(s/50));ulepsz(p,p.b+Math.floor(p.serca/120)-Math.floor(s/120))}
