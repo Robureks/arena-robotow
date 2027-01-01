@@ -20,7 +20,8 @@ scena.add(new T.HemisphereLight(0x8899ff,0x120822,.7));
 const slonce=new T.DirectionalLight(0xffffff,.8);slonce.position.set(8,20,6);slonce.castShadow=true;Object.assign(slonce.shadow.camera,{left:-18,right:18,top:18,bottom:-18});scena.add(slonce);
 const mat=(c,e=0)=>new T.MeshStandardMaterial({color:c,metalness:.7,roughness:.35,emissive:c,emissiveIntensity:e});
 function bryla(geo,m,x=0,y=0,z=0,rodzic=scena){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;rodzic.add(o);return o}
-const pud=(a,b,c)=>new T.BoxGeometry(a,b,c);
+const PUD={},pud=(a,b,c)=>PUD[[a,b,c]]||(PUD[[a,b,c]]=new T.BoxGeometry(a,b,c));
+const BAS={},bas=c=>BAS[c]||(BAS[c]=new T.MeshBasicMaterial({color:c}));
 const R=13,podloga=bryla(new T.CylinderGeometry(R+1,R+2,1,48),mat(0x1a1440),0,-.5,0);podloga.receiveShadow=true;
 const siatka=new T.GridHelper(R*1.4,16,0x00ffff,0x5522cc);siatka.position.y=.02;scena.add(siatka);
 const ring=[];for(const[r,c,y]of[[R+.6,0xff22aa,.1],[R*.6,0x00eeff,.04],[R+3,0x6633ff,-.6]]){const o=bryla(new T.TorusGeometry(r,.12,8,90),new T.MeshBasicMaterial({color:c}),0,y,0);o.rotation.x=Math.PI/2;ring.push(o)}
@@ -42,10 +43,10 @@ function dodaj(id,zdj,nazwa){if(gracze.has(id))return;if(gracze.size>=16){kolejk
  const e=g.e=document.createElement('div');e.className='e';if(zdj){const i=new Image();i.src=zdj;e.append(i)}const n=document.createElement('div');g.opis=n;const p=document.createElement('div');p.className='p';g.pas=document.createElement('i');g.licz=document.createElement('b');p.append(g.pas,g.licz);e.append(n,p);u.append(e);
  gracze.set(id,g);if(gracze.size>1)walka=true;wybuch(g.m.position,0x00ffff,20)}
 function usun(g){scena.remove(g.m);g.e.remove();gracze.delete(g.id)}
-function wybuch(p,c,n){for(let i=0;i<n;i++){const o=bryla(pud(.15,.15,.15),new T.MeshBasicMaterial({color:c}),p.x,1,p.z);o.castShadow=false;iskry.push({o,v:new T.Vector3(los(-.2,.2),los(.05,.3),los(-.2,.2)),t:30})}}
+function wybuch(p,c,n){for(let i=0;i<n;i++){const o=bryla(pud(.15,.15,.15),bas(c),p.x,1,p.z);o.castShadow=false;iskry.push({o,v:new T.Vector3(los(-.2,.2),los(.05,.3),los(-.2,.2)),t:30})}}
 function strzal(g,cel){const[,c,przerwa,obr,ile]=BRON[g.b];g.cd=przerwa;
  for(let i=0;i<ile;i++){const v=cel.m.position.clone().sub(g.m.position).setY(0).normalize();v.applyAxisAngle(new T.Vector3(0,1,0),ile>1?(i-2)*.09:los(-.05,.05));
-  const o=bryla(pud(g.b>3?.3:.12,g.b>3?.3:.12,g.b===5?3:.8),new T.MeshBasicMaterial({color:c}),g.m.position.x+v.x,1.2,g.m.position.z+v.z);o.castShadow=false;o.lookAt(o.position.clone().add(v));
+  const o=bryla(pud(g.b>3?.3:.12,g.b>3?.3:.12,g.b===5?3:.8),bas(c),g.m.position.x+v.x,1.2,g.m.position.z+v.z);o.castShadow=false;o.lookAt(o.position.clone().add(v));
   pociski.push({o,v:v.multiplyScalar(g.b===5?1.1:.55),obr,od:g.id,c,t:60})}}
 function krok(){klatki++;
  const l=[...gracze.values()];
