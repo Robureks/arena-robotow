@@ -6,8 +6,9 @@
 .p i{position:absolute;left:0;top:0;bottom:0}.p b{position:relative;display:block;line-height:15px}
 #ekran{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(100vw,56.25vh);height:min(100vh,177.78vw);overflow:hidden}
 #g,#d{position:absolute;left:8px;right:8px;text-align:center;font-weight:900;text-shadow:0 0 10px #a3f}
-#g{top:13%;font-size:22px}#d{bottom:22%;font-size:15px;background:#000a;border-radius:20px;padding:10px}</style></head><body>
-<div id="ekran"><div id="u"></div><div id="g"></div><div id="d">Napisz START lub daj 5 lajków<br>🌹 lepsza broń • 🫰 +150 HP • 🎁 broń MAX</div></div>
+#t{position:absolute;top:7%;left:10px;right:10px;background:#000b;border:2px solid #a3f;border-radius:12px;padding:6px;text-align:center;font:700 13px/1.45 sans-serif}
+#g{top:25%;font-size:22px}#d{bottom:22%;font-size:15px;background:#000a;border-radius:20px;padding:10px}</style></head><body>
+<div id="ekran"><div id="u"></div><div id="t">🌹 Róża: nowa postać i broń<br>🫰 Finger Heart: +150 HP<br>🍩 Pączek: tarcza na 10 s<br>🐼 Panda: żółta SUPERNOWA<br>❤️ 50 serduszek: +20 HP • 120: ulepszenie</div><div id="g"></div><div id="d">Napisz START lub daj 5 lajków = wchodzisz do walki</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
@@ -78,12 +79,12 @@ function ustawBron(g){twarz(g);const b=g.b,[,mun,kam,kol]=STROJ[b];
  for(let i=0;i<=b;i+=2)bryla(new T.TorusGeometry(.14+b*.012,.025,8,20),E,0,0,.25+i*.16,p);
  bryla(new T.SphereGeometry(.07+b*.018,10,8),E,0,0,dl+.08,p);blask(kol,1,.5+b*.2,0,0,dl+.08,p)}
 function dodaj(id,zdj,nazwa){if(gracze.has(id))return;if(gracze.size>=16){kolejka.set(id,[id,zdj,nazwa]);return}
- const g={id,hp:300,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*8.5,0,Math.sin(a)*8.5);g.cel=new T.Vector3();g.faza=los(0,6);g.odrzut=0;ustawBron(g);
+ const g={id,hp:100,serca:0,tarcza:0,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*8.5,0,Math.sin(a)*8.5);g.cel=new T.Vector3();g.faza=los(0,6);g.odrzut=0;ustawBron(g);
  if(zdj){const i=new Image();i.onload=()=>{g.foto=i;twarz(g)};i.src='/img?u='+encodeURIComponent(zdj)}
  const e=g.e=document.createElement('div');e.className='e';const n=document.createElement('div');g.opis=n;const p=document.createElement('div');p.className='p';g.pas=document.createElement('i');g.licz=document.createElement('b');p.append(g.pas,g.licz);e.append(n,p);u.append(e);
  gracze.set(id,g);if(gracze.size>1)walka=true;wybuch(g.m.position,0x00ffff,20)}
 function usun(g,padnij){g.e.remove();gracze.delete(g.id);if(padnij)ciala.push({g,t:50});else sprzatnij(g)}
-function sprzatnij(g){g.m.traverse(o=>{if(o.geometry&&o.geometry.type!=='BoxGeometry'&&!o.isSprite)o.geometry.dispose()});g.tex.dispose();g.glowa.material.dispose();scena.remove(g.m)}
+function sprzatnij(g){g.m.traverse(o=>{if(o.geometry&&o.geometry.type!=='BoxGeometry'&&o.geometry!==BANKA&&!o.isSprite)o.geometry.dispose()});g.tex.dispose();g.glowa.material.dispose();scena.remove(g.m)}
 function wybuch(p,c,n){for(let i=0;i<n;i++){const o=bryla(pud(.15,.15,.15),bas(c),p.x,1,p.z);o.castShadow=false;iskry.push({o,v:new T.Vector3(los(-.2,.2),los(.05,.3),los(-.2,.2)),t:30})}}
 function strzal(g,cel){const[,c,przerwa,obr,ile]=BRON[g.b];g.cd=przerwa;g.odrzut=g.b===3?.35:1;
  for(let i=0;i<ile;i++){const v=cel.m.position.clone().sub(g.m.position).setY(0).normalize();v.applyAxisAngle(new T.Vector3(0,1,0),ile>1?(i-2)*.09:los(-.05,.05));
@@ -94,11 +95,11 @@ function krok(){klatki++;
  if(l.length===1&&!kolejka.size){if(l[0].id==='bot:auto'){usun(l[0]);walka=false}else{if(!samotny)samotny=Date.now();else if(Date.now()-samotny>5000){samotny=0;dodaj('bot:auto',null,'🤖 Bot')}}}else samotny=0;
  for(const g of gracze.values()){let cel,min=1e9;for(const o of gracze.values())if(o!==g){const d=o.m.position.distanceTo(g.m.position);if(d<min){min=d;cel=o}}
   const p=g.m.position;if(p.distanceTo(g.cel)<.5||Math.random()<.008){const a=los(0,6.3),r=los(2,R-1.5);g.cel.set(Math.cos(a)*r,0,Math.sin(a)*r)}
-  const v=g.cel.clone().sub(p).normalize().multiplyScalar(.055);p.add(v);animuj(g);
+  const v=g.cel.clone().sub(p).normalize().multiplyScalar(.055);p.add(v);animuj(g);if(g.banka)g.banka.visible=g.tarcza>Date.now();
   for(const[x,z]of oslony){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<1.6){p.x=x+dx/d*1.6;p.z=z+dz/d*1.6}}
   if(cel){g.m.lookAt(cel.m.position.x,0,cel.m.position.z);if(--g.cd<=0&&min<18)strzal(g,cel)}}
  for(let i=pociski.length-1;i>=0;i--){const s=pociski[i];s.o.position.add(s.v);let koniec=--s.t<0||oslony.some(([x,z])=>Math.abs(s.o.position.x-x)<1&&Math.abs(s.o.position.z-z)<1);
-  for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){wybuch(g.m.position,0xff5522,40);usun(g,true)}}
+  for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){if(g.tarcza>Date.now())s.obr=0;g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){wybuch(g.m.position,0xff5522,40);usun(g,true)}}
   if(koniec){scena.remove(s.o);pociski.splice(i,1)}}
  for(let i=ciala.length-1;i>=0;i--){const c=ciala[i];c.g.m.rotateX(-.06*(c.t>24));if(--c.t<0){sprzatnij(c.g);ciala.splice(i,1)}}
  for(let i=iskry.length-1;i>=0;i--){const s=iskry[i];s.o.position.add(s.v);s.v.y-=.012;if(--s.t<0){scena.remove(s.o);iskry.splice(i,1)}}
@@ -110,18 +111,24 @@ function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;re
  const a=t/14000,d=37;kam.position.set(Math.sin(a)*d*.65,d*.8,Math.cos(a)*d*.65);kam.lookAt(0,0,0);kam.updateMatrixWorld();
  gwiazdy.rotation.y=a*.3;ring[1].scale.setScalar(1+Math.sin(t/400)*.04);
  for(const p of gracze.values()){w3.copy(p.m.position).setY(3.05).project(kam);p.e.style.left=(w3.x+1)/2*ekran.clientWidth+'px';p.e.style.top=(1-w3.y)/2*ekran.clientHeight+'px';
-  p.opis.textContent=p.nazwa+' • '+BRON[p.b][0];p.licz.textContent=Math.ceil(p.hp);p.pas.style.width=Math.min(100,p.hp/3)+'%';p.pas.style.background=p.hp>120?'#1e9e4a':'#d62f3c'}
+  p.opis.textContent=p.nazwa+' • '+BRON[p.b][0];p.licz.textContent=Math.ceil(p.hp);p.pas.style.width=Math.min(100,p.hp)+'%';p.pas.style.background=p.hp>40?'#1e9e4a':'#d62f3c'}
  ren.render(scena,kam);requestAnimationFrame(klatka)}requestAnimationFrame(klatka);
 
+// widoczna bańka ochronna po Pączku
+const BANKA=new T.SphereGeometry(1.35,24,16),bankaM=new T.MeshBasicMaterial({color:0x66eeff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false});
+function oslona(g,n){if(!g.banka){g.banka=new T.Mesh(BANKA,bankaM);g.banka.position.y=1.25;g.m.add(g.banka)}g.tarcza=Math.max(Date.now(),g.tarcza)+10000*n}
+function ulepsz(p,b){b=Math.min(5,b);if(b<=p.b)return;p.b=b;ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('⚡ '+p.nazwa+' to teraz '+STROJ[b][0]+'!')}
 function obraz(d){if(d.typ==='czat'){if(/s+t+a+r+t+/.test(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'')))dodaj(d.id,d.zdjecie,d.nazwa);return}
  const p=gracze.get(d.id),n=+d.ile||1;
  if(!p){if(d.typ==='lajki'){const s=(lajki.get(d.id)||0)+n;if(s<5)lajki.set(d.id,s);else{lajki.delete(d.id);dodaj(d.id,d.zdjecie,d.nazwa)}}return}
- if(d.typ==='lajki')p.hp+=n/5;
- if(d.typ==='roza'){p.b=Math.min(5,p.b+n);ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('🌹 '+p.nazwa+' to teraz '+STROJ[p.b][0]+'!')}
+ if(d.typ==='lajki'){const s=p.serca;p.serca+=n;p.hp+=20*(Math.floor(p.serca/50)-Math.floor(s/50));ulepsz(p,p.b+Math.floor(p.serca/120)-Math.floor(s/120))}
+ if(d.typ==='paczek'){oslona(p,n);komunikat('🍩 '+p.nazwa+' ma tarczę!')}
+ if(d.typ==='panda')ulepsz(p,5);
+ if(d.typ==='roza')ulepsz(p,p.b+n);
  if(d.typ==='tarcza'){p.hp+=150*n;komunikat('🫰 '+p.nazwa+' +'+150*n+' HP')}
- if(d.typ==='prezent'){p.b=5;ustawBron(p);p.hp+=5*(+d.monety||1)*n;komunikat('🎁 '+p.nazwa+' ma SUPERNOWĘ!')}}
+ if(d.typ==='prezent'){p.hp+=5*(+d.monety||1)*n;komunikat('🎁 '+p.nazwa+' +'+5*(+d.monety||1)*n+' HP')}}
 // testy: D = bot, R = lepsza broń, F = +HP
-let nr=0;addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='d')dodaj('test'+ ++nr,null,'Test '+nr);const l=[...gracze.keys()],id=l[Math.random()*l.length|0];if(id&&(k==='r'||k==='f'))obraz({typ:k==='r'?'roza':'tarcza',id})});
+let nr=0;addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='d')dodaj('test'+ ++nr,null,'Test '+nr);const l=[...gracze.keys()],id=l[Math.random()*l.length|0];if(id&&'rftgl'.includes(k))obraz({typ:{r:'roza',f:'tarcza',t:'paczek',g:'panda',l:'lajki'}[k],id,ile:k==='l'?50:1})});
 (function polacz(){const ws=new WebSocket(location.host?(location.protocol==='https:'?'wss://':'ws://')+location.host:'ws://localhost:8787');let puls;
  ws.onopen=()=>puls=setInterval(()=>ws.send('ping'),60000);ws.onmessage=e=>obraz(JSON.parse(e.data));ws.onclose=()=>{clearInterval(puls);setTimeout(polacz,3000)}})();
 </script></body></html>

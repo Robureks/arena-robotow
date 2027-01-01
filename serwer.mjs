@@ -49,7 +49,10 @@ live.on(WebcastEvent.GIFT, d => {
   const nazwaPrezentu = d.gift?.name || d.giftName;
   const serduszko = String(d.giftId) === '5487' || nazwaPrezentu === 'Finger Heart';
   if (serduszko && !seria) wyslij({ typ: 'tarcza', ...gracz(d.user), ile: Number(d.repeatCount) || 1 });
-  if (!roza && !serduszko && !seria) wyslij({ typ: 'prezent', ...gracz(d.user), ile: Number(d.repeatCount) || 1, monety: Number(d.gift?.diamondCount ?? d.diamondCount) || 1 });
+  const paczek = String(d.giftId) === '5879' || nazwaPrezentu === 'Doughnut';
+  const panda = /^panda$/i.test(nazwaPrezentu || '');
+  if ((paczek || panda) && !seria) wyslij({ typ: paczek ? 'paczek' : 'panda', ...gracz(d.user), ile: Number(d.repeatCount) || 1 });
+  if (!roza && !serduszko && !paczek && !panda && !seria) wyslij({ typ: 'prezent', ...gracz(d.user), ile: Number(d.repeatCount) || 1, monety: Number(d.gift?.diamondCount ?? d.diamondCount) || 1 });
 });
 
 let czeka = false;
