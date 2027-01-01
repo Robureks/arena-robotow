@@ -8,8 +8,9 @@
 #g,#d{position:absolute;left:8px;right:8px;text-align:center;font-weight:900;text-shadow:0 0 10px #a3f}
 #t{position:absolute;bottom:20%;left:6px;right:6px;display:flex;gap:3px}
 #t div{flex:1;background:#000c;border:1px solid #a3f;border-radius:8px;padding:4px 0;text-align:center;font:700 10px/1.25 sans-serif}#t b{display:block;font-size:17px;line-height:24px;white-space:nowrap}
-#g{top:15%;font-size:22px}#d{top:7%;font-size:15px;background:#000a;border-radius:20px;padding:10px}</style></head><body>
-<div id="ekran"><div id="u"></div><div id="t"><div><b>🌹</b>nowy wygląd<br>+ broń</div><div><b>🫰</b>+150<br>HP</div><div><b>🍩</b>tarcza<br>10 s</div><div><b>🐼</b>Najlepsza<br>postać</div><div><b>❤️50</b>+20<br>HP</div><div><b>❤️120</b>nowy wygląd<br>+ broń</div></div><div id="g"></div><div id="d">Napisz START lub daj 5 lajków = wchodzisz do walki</div></div>
+#r{position:absolute;top:12%;left:22%;right:22%;background:#000b;border:1px solid #ffd23f;border-radius:10px;padding:3px;text-align:center;font:700 12px/1.4 sans-serif}
+#g{top:24%;font-size:22px}#d{top:7%;font-size:15px;background:#000a;border-radius:20px;padding:10px}</style></head><body>
+<div id="ekran"><div id="u"></div><div id="t"><div><b>🌹</b>nowy wygląd<br>+ broń</div><div><b>🫰</b>+150<br>HP</div><div><b>🍩</b>tarcza<br>10 s</div><div><b>🐼</b>Najlepsza<br>postać</div><div><b>❤️50</b>+20<br>HP</div><div><b>❤️120</b>nowy wygląd<br>+ broń</div></div><div id="r"></div><div id="g"></div><div id="d">Napisz START lub daj 5 lajków = wchodzisz do walki</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
@@ -100,7 +101,7 @@ function wybuch(p,c,n){for(let i=0;i<n;i++){const o=bryla(pud(.15,.15,.15),bas(c
 function strzal(g,cel){const[,c,przerwa,obr,ile]=BRON[g.b];g.cd=przerwa;g.odrzut=g.b===3?.35:1;
  for(let i=0;i<ile;i++){const v=cel.m.position.clone().sub(g.m.position).setY(0).normalize();v.applyAxisAngle(new T.Vector3(0,1,0),ile>1?(i-(ile-1)/2)*.09:los(-.05,.05));
   const o=bryla(pud(g.b>3?.3:.12,g.b>3?.3:.12,g.b===9||g.b===4?3:.8),bas(c),g.m.position.x+v.x,1.2,g.m.position.z+v.z);o.castShadow=false;o.lookAt(o.position.clone().add(v));
-  pociski.push({o,v:v.multiplyScalar(g.b===9||g.b===4?1.1:.55),obr,od:g.id,c,t:60})}}
+  pociski.push({o,v:v.multiplyScalar(g.b===9||g.b===4?1.1:.55),obr:obr-Math.floor(Math.random()*6),od:g.id,c,t:60})}}
 function krok(){klatki++;
  const l=[...gracze.values()];
  if(l.length===1&&!kolejka.size){if(l[0].id==='bot:auto'){usun(l[0]);walka=false}else{if(!samotny)samotny=Date.now();else if(Date.now()-samotny>5000){samotny=0;dodaj('bot:auto',null,'🤖 Bot')}}}else samotny=0;
@@ -110,7 +111,7 @@ function krok(){klatki++;
   for(const[x,z]of oslony){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<1.6){p.x=x+dx/d*1.6;p.z=z+dz/d*1.6}}
   if(cel){g.m.lookAt(cel.m.position.x,0,cel.m.position.z);if(--g.cd<=0&&min<18)strzal(g,cel)}}
  for(let i=pociski.length-1;i>=0;i--){const s=pociski[i];s.o.position.add(s.v);let koniec=--s.t<0||oslony.some(([x,z])=>Math.abs(s.o.position.x-x)<1&&Math.abs(s.o.position.z-z)<1);
-  for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){if(g.tarcza>Date.now())s.obr=0;g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){wybuch(g.m.position,0xff5522,40);usun(g,true)}}
+  for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){if(g.tarcza>Date.now())s.obr=0;g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){zabojstwo(s.od,g.id);wybuch(g.m.position,0xff5522,40);usun(g,true)}}
   if(koniec){scena.remove(s.o);pociski.splice(i,1)}}
  for(let i=ciala.length-1;i>=0;i--){const c=ciala[i];c.g.m.rotateX(-.06*(c.t>24));if(--c.t<0){sprzatnij(c.g);ciala.splice(i,1)}}
  for(let i=iskry.length-1;i>=0;i--){const s=iskry[i];s.o.position.add(s.v);s.v.y-=.012;if(--s.t<0){scena.remove(s.o);iskry.splice(i,1)}}
@@ -129,7 +130,16 @@ function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;re
 const BANKA=new T.SphereGeometry(1.35,24,16),bankaM=new T.MeshBasicMaterial({color:0x66eeff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false});
 function oslona(g,n){if(!g.banka){g.banka=new T.Mesh(BANKA,bankaM);g.banka.position.y=1.25;g.m.add(g.banka)}g.tarcza=Math.max(Date.now(),g.tarcza)+10000*n}
 function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('⚡ '+p.nazwa+' to teraz '+STROJ[b][0]+'!')}
-function obraz(d){if(d.typ==='czat'){if(/s+t+a+r+t+/.test(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'')))dodaj(d.id,d.zdjecie,d.nazwa);return}
+// ranking TOP 3. TikTok nie mówi, kto wyszedł z live, więc wypada ten,
+// kto nie ma robota na arenie i przez 30 s nic nie robi (lajk, komentarz, prezent)
+const staty=new Map();
+function zabojstwo(od,ofiara){const o=staty.get(ofiara);if(o)o.akt=Date.now();const g=gracze.get(od),k=staty.get(od)||(g&&od!=='bot:auto'&&{nazwa:g.nazwa,n:0});
+ if(k){k.n++;k.akt=Date.now();staty.set(od,k);ranking()}}
+function ranking(){for(const[id,k]of staty){if(gracze.has(id)||kolejka.has(id))k.akt=Date.now();else if(Date.now()-k.akt>30000)staty.delete(id)}
+ r.textContent='';const t=[...staty.values()].sort((a,b)=>b.n-a.n).slice(0,3);
+ for(const[i,txt]of['🏆 TOP 3 KILLERÓW',...(t.length?t.map((k,i)=>['🥇','🥈','🥉'][i]+' '+k.nazwa+' — '+k.n):['brak zabójstw'])].entries()){const e=document.createElement('div');e.textContent=txt;r.append(e)}}
+setInterval(ranking,1000);
+function obraz(d){const a=staty.get(d.id);if(a)a.akt=Date.now();if(d.typ==='czat'){if(/s+t+a+r+t+/.test(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'')))dodaj(d.id,d.zdjecie,d.nazwa);return}
  const p=gracze.get(d.id),n=+d.ile||1;
  if(!p){if(d.typ==='lajki'){const s=(lajki.get(d.id)||0)+n;if(s<5)lajki.set(d.id,s);else{lajki.delete(d.id);dodaj(d.id,d.zdjecie,d.nazwa)}}return}
  if(d.typ==='lajki'){const s=p.serca;p.serca+=n;p.hp+=20*(Math.floor(p.serca/50)-Math.floor(s/50));ulepsz(p,p.b+Math.floor(p.serca/120)-Math.floor(s/120))}
