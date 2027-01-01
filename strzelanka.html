@@ -152,7 +152,7 @@ function krok(){klatki++;
  for(let i=iskry.length-1;i>=0;i--){const s=iskry[i];s.o.position.add(s.v);s.v.y-=.012;if(--s.t<0){scena.remove(s.o);iskry.splice(i,1)}}
  if(walka&&gracze.size===1&&!kolejka.size){walka=false;const z=[...gracze.values()][0];if(z.id!=='bot:auto'){z.hp+=50;wygrana(z.nazwa)}}
  if(gracze.size<16&&kolejka.size){const[id,a]=kolejka.entries().next().value;kolejka.delete(id);dodaj(...a)}}
-let czas;function komunikat(t){g.textContent=t;clearTimeout(czas);czas=setTimeout(()=>g.textContent='',4000)}
+let czas;function komunikat(t,ms=4000){g.textContent=t;clearTimeout(czas);czas=setTimeout(()=>g.textContent='',ms)}
 const w3=new T.Vector3();let ostatni=0,reszta=0;
 function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;reszta-=16.6)krok();
  const a=t/14000,d=37;kam.position.set(Math.sin(a)*d*.65,d*.8,Math.cos(a)*d*.65);kam.lookAt(0,0,0);kam.updateMatrixWorld();
@@ -164,7 +164,7 @@ function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;re
 // widoczna bańka ochronna po Pączku
 const BANKA=new T.SphereGeometry(1.35,24,16),bankaM=new T.MeshBasicMaterial({color:0x66eeff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false});
 function oslona(g,n){if(!g.banka){g.banka=new T.Mesh(BANKA,bankaM);g.banka.position.y=1.25;g.m.add(g.banka)}g.tarcza=Math.max(Date.now(),g.tarcza)+10000*n}
-function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;dzwiekEwolucji();ustawBron(p);wybuch(p.m.position,0xffd23f,25);if(p.id!=='bot:auto')komunikat('⚡ '+p.nazwa+' to teraz '+STROJ[b][0]+'!')}
+function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;dzwiekEwolucji();ustawBron(p);wybuch(p.m.position,0xffd23f,25);if(p.id!=='bot:auto')komunikat('Gracz '+p.nazwa+' awansował',500)}
 // ranking TOP 3 z całego live; zeruje się, gdy serwer połączy się z nowym live (inne ID pokoju)
 let pokoj='';const staty=new Map();
 try{const z=JSON.parse(localStorage.getItem('ranking3d'));pokoj=z.pokoj;for(const[id,k]of z.staty)staty.set(id,k)}catch{}
