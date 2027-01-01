@@ -62,9 +62,9 @@ function twarz(g){const c=g.plotno.getContext('2d'),kolor='#'+('00000'+STROJ[g.b
  if(g.foto)c.drawImage(g.foto,0,0,128,128);else{c.fillStyle='#1c2440';c.fillRect(0,0,128,128);c.fillStyle='#fff';c.font='bold 70px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(g.id==='bot:auto'?'🤖':g.nazwa[0]||'?',64,68)}
  c.restore();c.strokeStyle=kolor;c.lineWidth=9;c.beginPath();c.arc(64,64,59,0,7);c.stroke();g.tex.needsUpdate=true}
 // ruch: kroki, zgięte kolana, kołysanie tułowia, odrzut po strzale
-function animuj(g){g.faza+=.2;const f=g.faza;
+function animuj(g){g.faza+=.2*g.krokKier;const f=g.faza;
  g.nogi.forEach((n,i)=>{const q=f+i*Math.PI;n.biodro.rotation.x=Math.sin(q)*.6;n.kolano.rotation.x=.15+Math.max(0,-Math.cos(q))*.9});
- g.odrzut*=.82;if(g.orb)g.orb.rotation.y+=.06;if(g.aura){const q=(2.2+g.b*.28)*(1+Math.sin(g.faza*.7)*.03*g.b);g.aura.scale.set(q,q,1)}g.gora.position.y=.95+Math.abs(Math.cos(f))*.07;g.gora.rotation.set(.12-g.odrzut*.35,Math.sin(f)*.14,Math.sin(f)*.05);
+ g.odrzut*=.82;if(g.orb)g.orb.rotation.y+=.06;if(g.aura){const q=(2.2+g.b*.28)*(1+Math.sin(g.faza*.7)*.03*g.b);g.aura.scale.set(q,q,1)}g.gora.position.y=.95+Math.abs(Math.cos(f))*.07;g.gora.rotation.set(.12-g.odrzut*.35,g.skret+Math.sin(f)*.08,Math.sin(f)*.05);
  for(const r of g.rece)r.bark.rotation.x=r.x+Math.sin(f*2)*.04-g.odrzut*.3;g.bronG.position.z=.55-g.odrzut*.2}
 const ciala=[]; // pokonani przewracają się
 // miękka poświata (dodawana światłem do sceny)
@@ -97,7 +97,7 @@ function ustawBron(g){twarz(g);const b=g.b,[,mun,kam,kol]=STROJ[b];
  for(let i=0;i<=b;i+=2)bryla(new T.TorusGeometry(.14+b*.012,.025,8,20),E,0,0,.25+i*.16,p);
  bryla(new T.SphereGeometry(.07+b*.01,10,8),E,0,0,dl+.08,p);blask(kol,1,.5+b*.11,0,0,dl+.08,p)}
 function dodaj(id,zdj,nazwa){if(gracze.has(id))return;if(gracze.size>=16){kolejka.set(id,[id,zdj,nazwa]);return}
- const g={id,od:Date.now(),hp:1000,serca:0,tarcza:0,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*9.5,0,Math.sin(a)*9.5);g.cel=new T.Vector3();g.v=new T.Vector3();g.kat=Math.atan2(-Math.cos(a),-Math.sin(a));g.faza=los(0,6);g.odrzut=0;ustawBron(g);
+ const g={id,od:Date.now(),hp:1000,serca:0,tarcza:0,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*9.5,0,Math.sin(a)*9.5);g.cel=new T.Vector3();g.strona=Math.random()<.5?-1:1;g.skret=0;g.krokKier=1;g.kat=g.kier=Math.atan2(-Math.cos(a),-Math.sin(a));g.gora.rotation.order='YXZ';g.faza=los(0,6);g.odrzut=0;ustawBron(g);
  if(zdj){const i=new Image();i.onload=()=>{g.foto=i;twarz(g)};i.src='/img?u='+encodeURIComponent(zdj)}
  const e=g.e=document.createElement('div');e.className='e';if(id==='bot:auto')e.style.display='none';const n=document.createElement('div');g.opis=n;const p=document.createElement('div');p.className='p';g.pas=document.createElement('i');g.licz=document.createElement('b');p.append(g.pas,g.licz);e.append(n,p);u.append(e);
  gracze.set(id,g);if(gracze.size>1)walka=true;wybuch(g.m.position,0x00ffff,20)}
@@ -129,13 +129,22 @@ function krok(){klatki++;
  if(!l.length&&!kolejka.size){if(!samotny)samotny=Date.now();else if(Date.now()-samotny>=10000){samotny=0;dodaj('bot:auto',null,'Bot')}}else samotny=0; // bot po 10 s pustej areny
  const bt=gracze.get('bot:auto');if(bt&&!bt.ewo&&Date.now()-bt.od>10000){bt.ewo=true;ulepsz(bt,bt.b+1)}
  for(const g of gracze.values()){let cel,min=1e9;for(const o of gracze.values())if(o!==g){const d=o.m.position.distanceTo(g.m.position);if(d<min){min=d;cel=o}}
-  const p=g.m.position;if(p.distanceTo(g.cel)<1.2||Math.random()<.008){const a=los(0,6.3),r=los(2,R);g.cel.set(Math.cos(a)*r,0,Math.sin(a)*r)}
-  const v=g.cel.clone().sub(p).setY(0).normalize().multiplyScalar(.055);g.v.lerp(v,.045);p.add(g.v);if(p.length()>R+.2)p.setLength(R+.2);animuj(g); // płynne skręcanieif(g.banka)g.banka.visible=g.tarcza>Date.now();
+  const p=g.m.position,zawin=a=>Math.atan2(Math.sin(a),Math.cos(a)),ogr=(a,m)=>Math.max(-m,Math.min(m,a));
+  // kierunek marszu: krążenie wokół przeciwnika po łukach, z omijaniem klocków i krawędzi
+  if(Math.random()<.005)g.strona*=-1;let kx=Math.sin(g.kier),kz=Math.cos(g.kier);
+  if(cel){const dx=cel.m.position.x-p.x,dz=cel.m.position.z-p.z,d=Math.hypot(dx,dz)||1,zb=ogr((d-6)/4,1);kx=dz/d*g.strona+dx/d*zb;kz=-dx/d*g.strona+dz/d*zb}
+  else{const a=g.kier+.5*g.strona;kx=Math.sin(a);kz=Math.cos(a)}
+  const rp=Math.hypot(p.x,p.z);if(rp>R-2.5){const w=(rp-(R-2.5))*1.2/rp;kx-=p.x*w;kz-=p.z*w}
+  for(const[x,z]of oslony){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz)||1;if(d<3){const w=(3-d)*1.5/d;kx+=dx*w;kz+=dz*w}}
+  g.kier=zawin(g.kier+ogr(zawin(Math.atan2(kx,kz)-g.kier)*.1,.05));p.x+=Math.sin(g.kier)*.055;p.z+=Math.cos(g.kier)*.055;
   for(const[x,z]of oslony){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<1.6){p.x=x+dx/d*1.6;p.z=z+dz/d*1.6}}
-  // obrót stopniowy: w stronę przeciwnika, a bez niego w stronę marszu
-  const kat=cel?Math.atan2(cel.m.position.x-p.x,cel.m.position.z-p.z):Math.atan2(g.v.x,g.v.z),rozn=Math.atan2(Math.sin(kat-g.kat),Math.cos(kat-g.kat));
-  g.kat+=Math.max(-.07,Math.min(.07,rozn*.12));g.m.rotation.set(0,g.kat,0);
-  if(cel&&--g.cd<=0&&min<18&&Math.abs(rozn)<.4)strzal(g,cel)}
+  if(p.length()>R+.2)p.setLength(R+.2);
+  // nogi idą w kierunku marszu, tułów celuje niezależnie; gdy cel jest za plecami, postać się cofa
+  const cw=cel?Math.atan2(cel.m.position.x-p.x,cel.m.position.z-p.z):g.kier,tyl=Math.abs(zawin(cw-g.kier))>1.9;
+  g.kat=zawin(g.kat+ogr(zawin((tyl?g.kier+Math.PI:g.kier)-g.kat)*.15,.1));g.m.rotation.set(0,g.kat,0);g.krokKier=tyl?-1:1;
+  g.skret+=ogr((ogr(zawin(cw-g.kat),2)-g.skret)*.2,.12);
+  animuj(g);if(g.banka)g.banka.visible=g.tarcza>Date.now();
+  if(cel&&--g.cd<=0&&min<18&&Math.abs(zawin(cw-g.kat-g.skret))<.4)strzal(g,cel)}
  for(let i=pociski.length-1;i>=0;i--){const s=pociski[i];s.o.position.add(s.v);let koniec=--s.t<0||oslony.some(([x,z])=>Math.abs(s.o.position.x-x)<1&&Math.abs(s.o.position.z-z)<1);
   for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){if(g.tarcza>Date.now())s.obr=0;g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){zabojstwo(s.od);wybuch(g.m.position,0xff5522,40);usun(g,true)}}
   if(koniec){scena.remove(s.o);pociski.splice(i,1)}}
