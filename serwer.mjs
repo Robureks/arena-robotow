@@ -11,6 +11,17 @@ const PORT = process.env.PORT || 8787;
 const HOST = process.env.PORT ? '0.0.0.0' : '127.0.0.1'; // Render ustawia PORT
 
 const serwer = http.createServer(async (req, res) => {
+  if (req.url.startsWith('/img?')) { // zdjęcia profilowe dla gry 3D (tylko z serwerów TikToka)
+    try {
+      const u = new URL(new URLSearchParams(req.url.slice(5)).get('u'));
+      if (u.protocol !== 'https:' || !/\.(tiktokcdn|tiktokcdn-us|tiktokcdn-eu)\.com$/.test(u.hostname)) throw new Error('adres');
+      const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(5000) });
+      const typ = r.headers.get('content-type') || '';
+      if (!r.ok || !typ.startsWith('image/')) throw new Error('obraz');
+      res.writeHead(200, { 'Content-Type': typ, 'Cache-Control': 'max-age=3600' });
+      return res.end(Buffer.from(await r.arrayBuffer()));
+    } catch { res.writeHead(404); return res.end(); }
+  }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(await readFile(new URL(req.url.startsWith('/3d') ? './strzelanka.html' : './roboty.html', import.meta.url)));
 });
