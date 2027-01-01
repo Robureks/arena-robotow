@@ -13,7 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
-['Iskra',0xbfe8ff,34,20,1],['Błyskawica',0x33ddff,13,10,1],['Żar',0xff7722,40,8,5],['Wicher',0x55ff99,5,6,1],['Promień',0xdd66ff,55,78,1],['Sopel',0x9be8ff,30,45,1],['Mrok',0xff33aa,24,13,3],['Młot',0x8899ff,45,79,1],['Feniks',0xff5500,20,8,5],['Supernowa',0xffd23f,30,70,1]];
+['Iskra',0xbfe8ff,34,20,1],['Błyskawica',0x33ddff,34,30,1],['Żar',0xff7722,34,40,1],['Wicher',0x55ff99,34,50,1],['Promień',0xdd66ff,34,60,1],['Sopel',0x9be8ff,34,70,1],['Mrok',0xff33aa,34,80,1],['Młot',0x8899ff,34,90,1],['Feniks',0xff5500,34,100,1],['Supernowa',0xffd23f,34,110,1]];
 const scena=new T.Scene();scena.fog=new T.Fog(0x05030f,45,95);
 const kam=new T.PerspectiveCamera(50,1,.1,200),ren=new T.WebGLRenderer({antialias:true});
 ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ekran.prepend(ren.domElement);
