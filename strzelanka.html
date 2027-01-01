@@ -111,7 +111,7 @@ function krok(){klatki++;
   for(const[x,z]of oslony){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<1.6){p.x=x+dx/d*1.6;p.z=z+dz/d*1.6}}
   if(cel){g.m.lookAt(cel.m.position.x,0,cel.m.position.z);if(--g.cd<=0&&min<18)strzal(g,cel)}}
  for(let i=pociski.length-1;i>=0;i--){const s=pociski[i];s.o.position.add(s.v);let koniec=--s.t<0||oslony.some(([x,z])=>Math.abs(s.o.position.x-x)<1&&Math.abs(s.o.position.z-z)<1);
-  for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){if(g.tarcza>Date.now())s.obr=0;g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){zabojstwo(s.od,g.id);wybuch(g.m.position,0xff5522,40);usun(g,true)}}
+  for(const g of gracze.values())if(!koniec&&g.id!==s.od&&Math.hypot(g.m.position.x-s.o.position.x,g.m.position.z-s.o.position.z)<.7){if(g.tarcza>Date.now())s.obr=0;g.hp-=s.obr;koniec=true;wybuch(s.o.position,s.c,g.hp<=0||s.obr>50?25:4);if(g.hp<=0){zabojstwo(s.od);wybuch(g.m.position,0xff5522,40);usun(g,true)}}
   if(koniec){scena.remove(s.o);pociski.splice(i,1)}}
  for(let i=ciala.length-1;i>=0;i--){const c=ciala[i];c.g.m.rotateX(-.06*(c.t>24));if(--c.t<0){sprzatnij(c.g);ciala.splice(i,1)}}
  for(let i=iskry.length-1;i>=0;i--){const s=iskry[i];s.o.position.add(s.v);s.v.y-=.012;if(--s.t<0){scena.remove(s.o);iskry.splice(i,1)}}
@@ -130,16 +130,15 @@ function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;re
 const BANKA=new T.SphereGeometry(1.35,24,16),bankaM=new T.MeshBasicMaterial({color:0x66eeff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false});
 function oslona(g,n){if(!g.banka){g.banka=new T.Mesh(BANKA,bankaM);g.banka.position.y=1.25;g.m.add(g.banka)}g.tarcza=Math.max(Date.now(),g.tarcza)+10000*n}
 function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('⚡ '+p.nazwa+' to teraz '+STROJ[b][0]+'!')}
-// ranking TOP 3. TikTok nie mówi, kto wyszedł z live, więc wypada ten,
-// kto nie ma robota na arenie i przez 30 s nic nie robi (lajk, komentarz, prezent)
-const staty=new Map();
-function zabojstwo(od,ofiara){const o=staty.get(ofiara);if(o)o.akt=Date.now();const g=gracze.get(od),k=staty.get(od)||(g&&od!=='bot:auto'&&{nazwa:g.nazwa,n:0});
- if(k){k.n++;k.akt=Date.now();staty.set(od,k);ranking()}}
-function ranking(){for(const[id,k]of staty){if(gracze.has(id)||kolejka.has(id))k.akt=Date.now();else if(Date.now()-k.akt>30000)staty.delete(id)}
- r.textContent='';const t=[...staty.values()].sort((a,b)=>b.n-a.n).slice(0,3);
- for(const[i,txt]of['🏆 TOP 3 KILLERÓW',...(t.length?t.map((k,i)=>['🥇','🥈','🥉'][i]+' '+k.nazwa+' — '+k.n):['brak zabójstw'])].entries()){const e=document.createElement('div');e.textContent=txt;r.append(e)}}
-setInterval(ranking,1000);
-function obraz(d){const a=staty.get(d.id);if(a)a.akt=Date.now();if(d.typ==='czat'){if(/s+t+a+r+t+/.test(String(d.tekst).toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'')))dodaj(d.id,d.zdjecie,d.nazwa);return}
+// ranking TOP 3 z całego live; zeruje się, gdy serwer połączy się z nowym live (inne ID pokoju)
+let pokoj='';const staty=new Map();
+try{const z=JSON.parse(localStorage.getItem('ranking3d'));pokoj=z.pokoj;for(const[id,k]of z.staty)staty.set(id,k)}catch{}
+const zapisz=()=>{try{localStorage.setItem('ranking3d',JSON.stringify({pokoj,staty:[...staty]}))}catch{}};
+function zabojstwo(od){const g=gracze.get(od),k=staty.get(od)||(g&&od!=='bot:auto'&&{nazwa:g.nazwa,n:0});if(k){k.n++;staty.set(od,k);zapisz();ranking()}}
+function ranking(){r.textContent='';const t=[...staty.values()].sort((a,b)=>b.n-a.n).slice(0,3);
+ for(const txt of['🏆 TOP 3 KILLERÓW',...(t.length?t.map((k,i)=>['🥇','🥈','🥉'][i]+' '+k.nazwa+' — '+k.n):['brak zabójstw'])]){const e=document.createElement('div');e.textContent=txt;r.append(e)}}
+ranking();
+function obraz(d){if(d.typ==='live'){if(d.pokoj!==pokoj){pokoj=d.pokoj;staty.clear();zapisz();ranking()}return}
  const p=gracze.get(d.id),n=+d.ile||1;
  if(!p){if(d.typ==='lajki'){const s=(lajki.get(d.id)||0)+n;if(s<5)lajki.set(d.id,s);else{lajki.delete(d.id);dodaj(d.id,d.zdjecie,d.nazwa)}}return}
  if(d.typ==='lajki'){const s=p.serca;p.serca+=n;p.hp+=20*(Math.floor(p.serca/50)-Math.floor(s/50));ulepsz(p,p.b+Math.floor(p.serca/120)-Math.floor(s/120))}

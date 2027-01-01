@@ -28,6 +28,8 @@ const serwer = http.createServer(async (req, res) => {
 const wss = new WebSocketServer({ server: serwer });
 serwer.listen(PORT, HOST, () => console.log(`Gra działa na porcie ${PORT}`));
 
+let pokoj = ''; // ID bieżącego live, żeby gra wiedziała, kiedy zerować ranking
+wss.on('connection', k => { if (pokoj) k.send(JSON.stringify({ typ: 'live', pokoj })); });
 const wyslij = m => { for (const k of wss.clients) if (k.readyState === WebSocket.OPEN) k.send(JSON.stringify(m)); };
 const gracz = u => ({
   id: u?.displayId || u?.uniqueId,
@@ -58,7 +60,7 @@ live.on(WebcastEvent.GIFT, d => {
 let czeka = false;
 function ponow() { if (czeka) return; czeka = true; setTimeout(() => { czeka = false; polacz(); }, 30000); }
 async function polacz() {
-  try { await live.connect(); console.log('Połączono z live @' + nick); }
+  try { const s = await live.connect(); pokoj = String(s?.roomId || ''); if (pokoj) wyslij({ typ: 'live', pokoj }); console.log('Połączono z live @' + nick); }
   catch (e) { console.log('Nie połączono (czy live już trwa?). Ponawiam za 30 s.', e.message); ponow(); }
 }
 live.on('disconnected', () => { console.log('Rozłączono z live.'); ponow(); });
