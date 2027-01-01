@@ -160,7 +160,17 @@ function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;dzwiekEwolucji();ust
 let pokoj='';const staty=new Map();
 try{const z=JSON.parse(localStorage.getItem('ranking3d'));pokoj=z.pokoj;for(const[id,k]of z.staty)staty.set(id,k)}catch{}
 const zapisz=()=>{try{localStorage.setItem('ranking3d',JSON.stringify({pokoj,staty:[...staty]}))}catch{}};
-function zabojstwo(od){const g=gracze.get(od),k=staty.get(od)||(g&&od!=='bot:auto'&&{nazwa:g.nazwa,n:0});if(k){k.n++;staty.set(od,k);zapisz();ranking()}}
+// serie zabójstw w jednym życiu: 5, 10, 15, 20
+const seriaEl=document.createElement('div');seriaEl.style.cssText='display:none;position:absolute;top:30%;left:8px;right:8px;z-index:5;text-align:center;text-shadow:0 0 8px #000,0 0 22px #ff1744;pointer-events:none';ekran.append(seriaEl);
+function piorun(){const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none';
+ d.innerHTML='<svg width="100%" height="100%" viewBox="0 0 100 178" preserveAspectRatio="none" style="filter:drop-shadow(0 0 8px #6cf) drop-shadow(0 0 18px #fff)"><polygon points="62,0 30,80 49,80 22,178 78,66 56,66 84,0" fill="#fff7a8" stroke="#fff"/></svg>';
+ ekran.append(d);d.animate([{opacity:0,background:'#fff0'},{opacity:1,background:'#cfe9ffcc',offset:.1},{opacity:.2,background:'#fff0',offset:.25},{opacity:1,background:'#cfe9ff88',offset:.4},{opacity:1,offset:.7},{opacity:0}],900).onfinish=()=>d.remove();
+ if(au.state==='running'){ton('sawtooth',900,30,au.currentTime,.7,.4);ton('square',200,25,au.currentTime+.08,.8,.3)}}
+function seria(n,ile){seriaEl.textContent='';for(const[txt,st]of[[n,'font:900 30px sans-serif;color:#ffd23f'],['JEST NIE DO ZATRZYMANIA!','font:900 20px sans-serif;color:#fff'],['💀','font-size:64px;line-height:1.2'],[ile+' KILLI','font:900 34px sans-serif;color:#ff4d5e']]){const e=document.createElement('div');e.textContent=txt;e.style.cssText=st;seriaEl.append(e)}
+ seriaEl.style.display='block';seriaEl.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.25},{transform:'scale(1)'}],350);
+ clearTimeout(seriaEl.czas);seriaEl.czas=setTimeout(()=>seriaEl.style.display='none',1200);if(ile===20)piorun()}
+function zabojstwo(od){const g=gracze.get(od);if(g&&od!=='bot:auto'){g.seria=(g.seria||0)+1;if([5,10,15,20].includes(g.seria))seria(g.nazwa,g.seria)}
+ const k=staty.get(od)||(g&&od!=='bot:auto'&&{nazwa:g.nazwa,n:0});if(k){k.n++;staty.set(od,k);zapisz();ranking()}}
 function ranking(){r.textContent='';const t=[...staty.values()].sort((a,b)=>b.n-a.n);
  for(const[i,kol,w]of[[1,'#dfe6f2',32],[0,'#ffd23f',44],[2,'#e08a4a',28]]){const k=t[i],e=document.createElement('div');e.style.borderColor=kol; // kolejność jak na podium: 2, 1, 3
   e.innerHTML=`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${kol}"><path d="M6 2h12v2h4v3c0 3-2 5-4.5 5-1 1.800-2.500 2.700-3.500 3v3h3v2h2v2H5v-2h2v-2h3v-3c-1-.300-2.500-1.200-3.500-3C4 12 2 10 2 7V4h4zM4 6v1c0 1.500.800 2.600 2 3V6zm14 0v4c1.200-.400 2-1.500 2-3V6z"/></svg>`;
