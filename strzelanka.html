@@ -63,7 +63,7 @@ function dodaj(id,zdj,nazwa){if(gracze.has(id))return;if(gracze.size>=16){kolejk
  const g={id,hp:300,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*8.5,0,Math.sin(a)*8.5);g.cel=new T.Vector3();ustawBron(g);
  const e=g.e=document.createElement('div');e.className='e';if(zdj){const i=new Image();i.src=zdj;e.append(i)}const n=document.createElement('div');g.opis=n;const p=document.createElement('div');p.className='p';g.pas=document.createElement('i');g.licz=document.createElement('b');p.append(g.pas,g.licz);e.append(n,p);u.append(e);
  gracze.set(id,g);if(gracze.size>1)walka=true;wybuch(g.m.position,0x00ffff,20)}
-function usun(g){scena.remove(g.m);g.e.remove();gracze.delete(g.id)}
+function usun(g){g.m.traverse(o=>{if(o.geometry&&o.geometry.type!=="BoxGeometry")o.geometry.dispose()});scena.remove(g.m);g.e.remove();gracze.delete(g.id)}
 function wybuch(p,c,n){for(let i=0;i<n;i++){const o=bryla(pud(.15,.15,.15),bas(c),p.x,1,p.z);o.castShadow=false;iskry.push({o,v:new T.Vector3(los(-.2,.2),los(.05,.3),los(-.2,.2)),t:30})}}
 function strzal(g,cel){const[,c,przerwa,obr,ile]=BRON[g.b];g.cd=przerwa;
  for(let i=0;i<ile;i++){const v=cel.m.position.clone().sub(g.m.position).setY(0).normalize();v.applyAxisAngle(new T.Vector3(0,1,0),ile>1?(i-2)*.09:los(-.05,.05));
