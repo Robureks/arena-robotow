@@ -12,7 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
-['Iskra',0xbfe8ff,34,23,1],['Błyskawica',0x33ddff,13,11,1],['Żar',0xff7722,40,10,5],['Wicher',0x55ff99,5,7,1],['Promień',0xdd66ff,55,86,1],['Supernowa',0xffd23f,60,115,1]];
+['Iskra',0xbfe8ff,34,20,1],['Błyskawica',0x33ddff,13,10,1],['Żar',0xff7722,40,8,5],['Wicher',0x55ff99,5,6,1],['Promień',0xdd66ff,55,78,1],['Supernowa',0xffd23f,60,100,1]];
 const scena=new T.Scene();scena.fog=new T.Fog(0x05030f,45,95);
 const kam=new T.PerspectiveCamera(50,1,.1,200),ren=new T.WebGLRenderer({antialias:true});
 ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ekran.prepend(ren.domElement);
