@@ -10,8 +10,9 @@
 #t div{flex:1;background:#000c;border:1px solid #a3f;border-radius:8px;padding:4px 0;text-align:center;font:700 10px/1.25 sans-serif}#t b{display:block;font-size:17px;line-height:24px;white-space:nowrap}
 #r{position:absolute;top:6%;left:12%;right:12%;display:flex;align-items:flex-end;gap:4px}
 #r div{flex:1;min-width:0;background:#000b;border:2px solid;border-radius:10px;text-align:center;padding:3px;font:700 11px/1.3 sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#r svg{display:block;margin:auto}
+#w{display:none;position:absolute;top:38%;left:0;right:0;z-index:2;text-align:center;font:900 34px/1.35 sans-serif;color:#ffd23f;text-shadow:0 0 8px #000,0 0 24px #ff8800}#w div:nth-child(2){font-size:28px;color:#fff}
 #g{top:27%;font-size:22px}#d{top:19%;font-size:15px;background:#000a;border-radius:20px;padding:10px}</style></head><body>
-<div id="ekran"><div id="u"></div><div id="t"><div><b>🌹</b>nowy wygląd<br>+ broń</div><div><b>🫰</b>+150<br>HP</div><div><b>🍩</b>tarcza<br>10 s</div><div><b>🐼</b>Najlepsza<br>postać</div><div><b>❤️50</b>+20<br>HP</div><div><b>❤️120</b>nowy wygląd<br>+ broń</div></div><div id="r"></div><div id="g"></div><div id="d">Napisz START na czacie lub wyślij 5 ❤️, aby rozpocząć grę</div></div>
+<div id="ekran"><div id="u"></div><div id="t"><div><b>🌹</b>nowy wygląd<br>+ broń</div><div><b>🫰</b>+150<br>HP</div><div><b>🍩</b>tarcza<br>10 s</div><div><b>🐼</b>Najlepsza<br>postać</div><div><b>❤️50</b>+20<br>HP</div><div><b>❤️120</b>nowy wygląd<br>+ broń</div></div><div id="r"></div><div id="w"></div><div id="g"></div><div id="d">Napisz START na czacie lub wyślij 5 ❤️, aby rozpocząć grę</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
@@ -92,20 +93,38 @@ function ustawBron(g){twarz(g);const b=g.b,[,mun,kam,kol]=STROJ[b];
  for(let i=0;i<=b;i+=2)bryla(new T.TorusGeometry(.14+b*.012,.025,8,20),E,0,0,.25+i*.16,p);
  bryla(new T.SphereGeometry(.07+b*.01,10,8),E,0,0,dl+.08,p);blask(kol,1,.5+b*.11,0,0,dl+.08,p)}
 function dodaj(id,zdj,nazwa){if(gracze.has(id))return;if(gracze.size>=16){kolejka.set(id,[id,zdj,nazwa]);return}
- const g={id,hp:1000,serca:0,tarcza:0,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*8.5,0,Math.sin(a)*8.5);g.cel=new T.Vector3();g.faza=los(0,6);g.odrzut=0;ustawBron(g);
+ const g={id,od:Date.now(),hp:1000,serca:0,tarcza:0,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*8.5,0,Math.sin(a)*8.5);g.cel=new T.Vector3();g.faza=los(0,6);g.odrzut=0;ustawBron(g);
  if(zdj){const i=new Image();i.onload=()=>{g.foto=i;twarz(g)};i.src='/img?u='+encodeURIComponent(zdj)}
  const e=g.e=document.createElement('div');e.className='e';const n=document.createElement('div');g.opis=n;const p=document.createElement('div');p.className='p';g.pas=document.createElement('i');g.licz=document.createElement('b');p.append(g.pas,g.licz);e.append(n,p);u.append(e);
  gracze.set(id,g);if(gracze.size>1)walka=true;wybuch(g.m.position,0x00ffff,20)}
 function usun(g,padnij){g.e.remove();gracze.delete(g.id);if(padnij)ciala.push({g,t:50});else sprzatnij(g)}
 function sprzatnij(g){g.m.traverse(o=>{if(o.geometry&&o.geometry.type!=='BoxGeometry'&&o.geometry!==BANKA&&!o.isSprite)o.geometry.dispose()});g.tex.dispose();g.glowa.material.dispose();scena.remove(g.m)}
 function wybuch(p,c,n){for(let i=0;i<n;i++){const o=bryla(pud(.15,.15,.15),bas(c),p.x,1,p.z);o.castShadow=false;iskry.push({o,v:new T.Vector3(los(-.2,.2),los(.05,.3),los(-.2,.2)),t:30})}}
-function strzal(g,cel){const[,c,przerwa,obr,ile]=BRON[g.b];g.cd=przerwa;g.odrzut=g.b===3?.35:1;
+function strzal(g,cel){const[,c,przerwa,obr,ile]=BRON[g.b];g.cd=przerwa;g.odrzut=g.b===3?.35:1;laser(g.b);
  for(let i=0;i<ile;i++){const v=cel.m.position.clone().sub(g.m.position).setY(0).normalize();v.applyAxisAngle(new T.Vector3(0,1,0),ile>1?(i-(ile-1)/2)*.09:los(-.05,.05));
   const o=bryla(pud(g.b>3?.3:.12,g.b>3?.3:.12,g.b===9||g.b===4?3:.8),bas(c),g.m.position.x+v.x,1.2,g.m.position.z+v.z);o.castShadow=false;o.lookAt(o.position.clone().add(v));
   pociski.push({o,v:v.multiplyScalar(g.b===9||g.b===4?1.1:.55),obr:obr-Math.floor(Math.random()*6),od:g.id,c,t:60})}}
+// dźwięki generowane w przeglądarce (WebAudio): laser, ewolucja, bitewny rytm
+const au=new(window.AudioContext||window.webkitAudioContext)(),glos=au.createGain();glos.gain.value=.5;glos.connect(au.destination);
+const wlacz=()=>au.state!=='running'&&au.resume();wlacz();addEventListener('pointerdown',wlacz);addEventListener('keydown',wlacz);
+function ton(typ,od,doHz,t,dl,moc){const o=au.createOscillator(),v=au.createGain();o.type=typ;o.frequency.setValueAtTime(od,t);o.frequency.exponentialRampToValueAtTime(doHz,t+dl);
+ v.gain.setValueAtTime(moc,t);v.gain.exponentialRampToValueAtTime(.001,t+dl);o.connect(v).connect(glos);o.start(t);o.stop(t+dl)}
+let ostLaser=0;function laser(b){if(au.state!=='running'||au.currentTime-ostLaser<.08)return;ostLaser=au.currentTime;ton('sawtooth',1800-b*90,180,au.currentTime,.14,.09)}
+function dzwiekEwolucji(){if(au.state!=='running')return;const t=au.currentTime;ton('sawtooth',120,1400,t,.5,.18);[523,659,784,1047,1319].forEach((f,i)=>ton('square',f,f*1.01,t+.4+i*.08,i===4?.6:.16,.12))}
+let takt=0,nast=0;setInterval(()=>{if(au.state!=='running')return;if(nast<au.currentTime)nast=au.currentTime+.05;
+ while(nast<au.currentTime+.3){const i=takt++%16,t=nast;nast+=.13;
+  if(i%4===0)ton('sine',150,40,t,.18,.35); // bęben
+  if(i%8===4)ton('square',220,90,t,.1,.08); // werbel
+  if(i%2)ton('square',7000,5000,t,.03,.02);
+  const f=[55,55,65.4,49][(takt>>4)%4]*(i%8===6?2:1);if(i%2===0)ton('sawtooth',f,f*.98,t,.12,.12)}},100);
+function wygrana(n){w.textContent='';for(const txt of['👑 WINNER 👑',n,'+50 HP']){const e=document.createElement('div');e.textContent=txt;w.append(e)}
+ w.style.display='block';w.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.7},{transform:'scale(1)'}],500);
+ clearTimeout(w.czas);w.czas=setTimeout(()=>w.style.display='none',3500)}
 function krok(){klatki++;
  const l=[...gracze.values()];
- if(l.length===1&&!kolejka.size){if(l[0].id==='bot:auto'){usun(l[0]);walka=false}else{if(!samotny)samotny=Date.now();else if(Date.now()-samotny>5000){samotny=0;dodaj('bot:auto',null,'🤖 Bot')}}}else samotny=0;
+ if(!l.length&&!kolejka.size)dodaj('bot:auto',null,'🤖 Bot');
+ if(l.length===1&&!kolejka.size&&l[0].id!=='bot:auto'){if(!samotny)samotny=Date.now();else if(Date.now()-samotny>5000){samotny=0;dodaj('bot:auto',null,'🤖 Bot')}}else samotny=0;
+ const bt=gracze.get('bot:auto');if(bt&&!bt.ewo&&Date.now()-bt.od>10000){bt.ewo=true;ulepsz(bt,bt.b+1)}
  for(const g of gracze.values()){let cel,min=1e9;for(const o of gracze.values())if(o!==g){const d=o.m.position.distanceTo(g.m.position);if(d<min){min=d;cel=o}}
   const p=g.m.position;if(p.distanceTo(g.cel)<.5||Math.random()<.008){const a=los(0,6.3),r=los(2,R-1.5);g.cel.set(Math.cos(a)*r,0,Math.sin(a)*r)}
   const v=g.cel.clone().sub(p).normalize().multiplyScalar(.055);p.add(v);animuj(g);if(g.banka)g.banka.visible=g.tarcza>Date.now();
@@ -116,7 +135,7 @@ function krok(){klatki++;
   if(koniec){scena.remove(s.o);pociski.splice(i,1)}}
  for(let i=ciala.length-1;i>=0;i--){const c=ciala[i];c.g.m.rotateX(-.06*(c.t>24));if(--c.t<0){sprzatnij(c.g);ciala.splice(i,1)}}
  for(let i=iskry.length-1;i>=0;i--){const s=iskry[i];s.o.position.add(s.v);s.v.y-=.012;if(--s.t<0){scena.remove(s.o);iskry.splice(i,1)}}
- if(walka&&gracze.size===1&&!kolejka.size){walka=false;const w=[...gracze.values()][0];if(w.id!=='bot:auto'){w.hp+=50;komunikat('👑 '+w.nazwa+' wygrywa! +50 HP')}}
+ if(walka&&gracze.size===1&&!kolejka.size){walka=false;const z=[...gracze.values()][0];if(z.id!=='bot:auto'){z.hp+=50;wygrana(z.nazwa)}}
  if(gracze.size<16&&kolejka.size){const[id,a]=kolejka.entries().next().value;kolejka.delete(id);dodaj(...a)}}
 let czas;function komunikat(t){g.textContent=t;clearTimeout(czas);czas=setTimeout(()=>g.textContent='',4000)}
 const w3=new T.Vector3();let ostatni=0,reszta=0;
@@ -130,7 +149,7 @@ function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;re
 // widoczna bańka ochronna po Pączku
 const BANKA=new T.SphereGeometry(1.35,24,16),bankaM=new T.MeshBasicMaterial({color:0x66eeff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false});
 function oslona(g,n){if(!g.banka){g.banka=new T.Mesh(BANKA,bankaM);g.banka.position.y=1.25;g.m.add(g.banka)}g.tarcza=Math.max(Date.now(),g.tarcza)+10000*n}
-function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('⚡ '+p.nazwa+' to teraz '+STROJ[b][0]+'!')}
+function ulepsz(p,b){b=Math.min(9,b);if(b<=p.b)return;p.b=b;dzwiekEwolucji();ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('⚡ '+p.nazwa+' to teraz '+STROJ[b][0]+'!')}
 // ranking TOP 3 z całego live; zeruje się, gdy serwer połączy się z nowym live (inne ID pokoju)
 let pokoj='';const staty=new Map();
 try{const z=JSON.parse(localStorage.getItem('ranking3d'));pokoj=z.pokoj;for(const[id,k]of z.staty)staty.set(id,k)}catch{}
