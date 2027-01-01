@@ -12,7 +12,7 @@ const HOST = process.env.PORT ? '0.0.0.0' : '127.0.0.1'; // Render ustawia PORT
 
 const serwer = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(await readFile(new URL('./roboty.html', import.meta.url)));
+  res.end(await readFile(new URL(req.url.startsWith('/3d') ? './strzelanka.html' : './roboty.html', import.meta.url)));
 });
 const wss = new WebSocketServer({ server: serwer });
 serwer.listen(PORT, HOST, () => console.log(`Gra działa na porcie ${PORT}`));
@@ -38,6 +38,7 @@ live.on(WebcastEvent.GIFT, d => {
   const nazwaPrezentu = d.gift?.name || d.giftName;
   const serduszko = String(d.giftId) === '5487' || nazwaPrezentu === 'Finger Heart';
   if (serduszko && !seria) wyslij({ typ: 'tarcza', ...gracz(d.user), ile: Number(d.repeatCount) || 1 });
+  if (!roza && !serduszko && !seria) wyslij({ typ: 'prezent', ...gracz(d.user), ile: Number(d.repeatCount) || 1, monety: Number(d.gift?.diamondCount ?? d.diamondCount) || 1 });
 });
 
 let czeka = false;
