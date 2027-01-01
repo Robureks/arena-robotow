@@ -11,7 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
-['Pistolet',0xffee88,34,9,1],['AK-47',0xffcc55,13,6,1],['Strzelba',0xff9933,40,7,5],['Minigun',0xff7733,5,4,1],['Snajperka',0xffffff,55,60,1],['Bazooka',0xff4422,60,75,1]];
+['Iskra',0xbfe8ff,34,9,1],['Błyskawica',0x33ddff,13,6,1],['Żar',0xff7722,40,7,5],['Wicher',0x55ff99,5,4,1],['Promień',0xdd66ff,55,60,1],['Supernowa',0xffd23f,60,75,1]];
 const scena=new T.Scene();scena.fog=new T.Fog(0x05030f,45,95);
 const kam=new T.PerspectiveCamera(50,1,.1,200),ren=new T.WebGLRenderer({antialias:true});
 ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ekran.prepend(ren.domElement);
@@ -33,8 +33,8 @@ gw.setAttribute('position',new T.Float32BufferAttribute(pg,3));const gwiazdy=new
 const gracze=new Map(),kolejka=new Map(),lajki=new Map(),pociski=[],iskry=[];let klatki=0,samotny=0,walka=false;
 const los=(a,b)=>a+Math.random()*(b-a);
 // stroje: [nazwa, mundur, kamizelka, hełm]
-const STROJ=[['rekrut',0x6b7a8f,0x3d4654,0x394150],['żołnierz',0x55703a,0x2f3d22,0x3f5230],['szturmowiec',0x8a6a45,0x4a3520,0x6b5030],
- ['komandos',0x23262e,0xb01e2e,0x14161c],['snajper',0x3f4a2c,0x55663a,0x2c3620],['GENERAŁ',0x1b1f3a,0xe0ac22,0xe0ac22]];
+const STROJ=[['NOWICJUSZ',0x3a4a6b,0x6fa8dc,0xbfe8ff],['PIORUN',0x0b3d91,0x00cfff,0x33ddff],['PŁOMIEŃ',0x7a0f0f,0xff6a00,0xff7722],
+ ['WICHER',0x064e3b,0x22e584,0x55ff99],['KOSMOS',0x2e1065,0xb14dff,0xdd66ff],['LEGENDA',0xf4f4ff,0xffc400,0xffd23f]];
 const skora=new T.MeshStandardMaterial({color:0xd9a47a,roughness:.7}),czern=mat(0x15161b),metal=mat(0x70757f),drewno=new T.MeshStandardMaterial({color:0x7a4521,roughness:.6});
 const cyl=(r,d,m,x,y,z,p)=>{const o=bryla(new T.CylinderGeometry(r,r,d,10),m,x,y,z,p);o.rotation.x=Math.PI/2;return o};
 function model(g){const m=new T.Group();g.mun=new T.MeshStandardMaterial({roughness:.8});g.kam=new T.MeshStandardMaterial({roughness:.6});g.helm=new T.MeshStandardMaterial({metalness:.4,roughness:.5});
@@ -55,23 +55,28 @@ function twarz(g){const c=g.plotno.getContext('2d'),kolor='#'+('00000'+STROJ[g.b
 // ruch: kroki, zgięte kolana, kołysanie tułowia, odrzut po strzale
 function animuj(g){g.faza+=.2;const f=g.faza;
  g.nogi.forEach((n,i)=>{const q=f+i*Math.PI;n.biodro.rotation.x=Math.sin(q)*.6;n.kolano.rotation.x=.15+Math.max(0,-Math.cos(q))*.9});
- g.odrzut*=.82;g.gora.position.y=.95+Math.abs(Math.cos(f))*.07;g.gora.rotation.set(.12-g.odrzut*.35,Math.sin(f)*.14,Math.sin(f)*.05);
+ g.odrzut*=.82;if(g.aura){const q=(2.2+g.b*.5)*(1+Math.sin(g.faza*.7)*.06*g.b);g.aura.scale.set(q,q,1)}g.gora.position.y=.95+Math.abs(Math.cos(f))*.07;g.gora.rotation.set(.12-g.odrzut*.35,Math.sin(f)*.14,Math.sin(f)*.05);
  for(const r of g.rece)r.bark.rotation.x=r.x+Math.sin(f*2)*.04-g.odrzut*.3;g.bronG.position.z=.55-g.odrzut*.2}
 const ciala=[]; // pokonani przewracają się
-function ustawBron(g){twarz(g);const b=g.b,[,mun,kam,helm]=STROJ[b];g.mun.color.set(mun);g.kam.color.set(kam);g.helm.color.set(helm);
- const d=g.dod;d.clear();
- if(b>=1)bryla(pud(.55,.6,.25),g.kam,0,1.3,-.35,d); // plecak
- if(b>=2)for(const s of[-1,1])bryla(pud(.3,.16,.5),g.helm,s*.52,1.66,0,d); // naramienniki
- if(b>=3){for(const s of[-1,1])bryla(pud(.3,.3,.14),g.helm,s*.2,.55,.18,d)} // gogle, nakolanniki
- if(b===4)bryla(pud(.95,1.2,.08),g.kam,0,1,-.52,d); // peleryna
- if(b===5){bryla(pud(.9,1.3,.06),mat(0xb01e2e),0,1,-.52,d);bryla(pud(.14,.22,.14),mat(0xffd23f,1),0,2.8,0,d)}
- const p=g.bronG;p.clear();const B=(a,h,c,mt,y,z)=>bryla(pud(a,h,c),mt,0,y,z,p);
- if(b===0){B(.11,.13,.42,metal,.05,.2);B(.1,.24,.13,czern,-.1,.06)}
- if(b===1){B(.13,.17,.7,czern,0,.25);B(.11,.16,.4,drewno,-.03,-.25);B(.12,.12,.3,drewno,-.02,.68);cyl(.035,.55,metal,0,.03,1.05,p);B(.1,.36,.16,czern,-.25,.35).rotation.x=-.4}
- if(b===2){B(.13,.18,.55,czern,0,.15);B(.11,.16,.4,drewno,-.04,-.3);cyl(.06,.85,metal,0,.05,.8,p);cyl(.05,.6,czern,0,-.08,.7,p);B(.15,.13,.26,drewno,-.08,.65)}
- if(b===3){B(.26,.3,.45,czern,0,0);for(let i=0;i<6;i++){const a=i*1.047;cyl(.035,.95,metal,Math.cos(a)*.1,Math.sin(a)*.1,.7,p)}cyl(.15,.08,czern,0,0,.8,p);B(.28,.3,.3,mat(0x556b2f),-.32,0)}
- if(b===4){B(.11,.16,.8,mat(0x39482c),0,.2);B(.1,.18,.45,mat(0x39482c),-.04,-.35);cyl(.035,.9,czern,0,.03,1.05,p);cyl(.07,.45,czern,0,.18,.2,p);cyl(.055,.18,metal,0,.03,1.55,p)}
- if(b===5){cyl(.17,1.5,mat(0x4b5d2a),0,.28,.15,p);cyl(.22,.18,czern,0,.28,-.62,p);bryla(new T.ConeGeometry(.17,.42,12),mat(0xb01e2e),0,.28,1.1,p).rotation.x=Math.PI/2;B(.09,.25,.12,czern,0,.2)}}
+// miękka poświata (dodawana światłem do sceny)
+const poswiata=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.35,'#fff6');gr.addColorStop(1,'#fff0');q.fillStyle=gr;q.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+const SWIAT={},swiat=(c,o)=>SWIAT[c+'_'+o]||(SWIAT[c+'_'+o]=new T.SpriteMaterial({map:poswiata,color:c,opacity:o,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));
+function blask(c,o,skala,x,y,z,p){const q=new T.Sprite(swiat(c,o));q.scale.set(skala,skala,1);q.position.set(x,y,z);p.add(q);return q}
+function ustawBron(g){twarz(g);const b=g.b,[,mun,kam,kol]=STROJ[b];
+ for(const[mt,c,moc]of[[g.mun,mun,.05],[g.kam,kam,.15],[g.helm,kol,.4]]){mt.color.set(c);mt.emissive.set(c);mt.emissiveIntensity=moc+b*.13} // im wyższy poziom, tym mocniej świeci
+ const d=g.dod,E=mat(kol,1);d.clear();
+ bryla(new T.OctahedronGeometry(.13+b*.012),E,0,1.5,.43,d);blask(kol,.9,.5+b*.12,0,1.5,.5,d); // rdzeń mocy na piersi
+ g.aura=blask(kol,.16+b*.08,2.2+b*.5,0,1.35,-.3,d);
+ if(b>=1){const pel=bryla(pud(.85,1.25,.05),g.kam,0,1.08,-.48,d);pel.rotation.x=.22} // peleryna
+ if(b>=2)for(const s of[-1,1]){bryla(new T.ConeGeometry(.2,.55,6),E,s*.62,1.85,0,d).rotation.z=-s*.6;blask(kol,.7,.7,s*.66,1.95,0,d)}
+ if(b>=3){const p=bryla(new T.TorusGeometry(.75,.035,8,40),E,0,.08,0,d);p.rotation.x=Math.PI/2}
+ if(b>=4)for(const s of[-1,1])for(let i=0;i<3;i++){const w=bryla(pud(.9-i*.15,.1,.04),E,s*(.8-i*.1),1.7-i*.3,-.55,d);w.rotation.z=s*(.55-i*.3)} // skrzydła energii
+ if(b===5){const k=bryla(new T.TorusGeometry(.34,.05,8,32),E,0,2.85,0,d);k.rotation.x=Math.PI/2;blask(kol,.9,1.4,0,2.85,0,d)}
+ const p=g.bronG,dl=.55+b*.16;p.clear();
+ bryla(pud(.16,.2,dl),czern,0,0,dl/2,p);bryla(pud(.09,.24,.14),metal,0,-.18,.08,p);
+ for(const s of[-1,1])bryla(pud(.04,.06,dl*.9),E,s*.11,0,dl/2,p); // świecące szyny
+ for(let i=0;i<=b;i+=2)bryla(new T.TorusGeometry(.14+b*.012,.025,8,20),E,0,0,.25+i*.16,p);
+ bryla(new T.SphereGeometry(.07+b*.018,10,8),E,0,0,dl+.08,p);blask(kol,1,.5+b*.2,0,0,dl+.08,p)}
 function dodaj(id,zdj,nazwa){if(gracze.has(id))return;if(gracze.size>=16){kolejka.set(id,[id,zdj,nazwa]);return}
  const g={id,hp:300,b:0,cd:60,nazwa:String(nazwa||id).slice(0,14)};g.m=model(g);const a=los(0,6.3);g.m.position.set(Math.cos(a)*8.5,0,Math.sin(a)*8.5);g.cel=new T.Vector3();g.faza=los(0,6);g.odrzut=0;ustawBron(g);
  if(zdj){const i=new Image();i.onload=()=>{g.foto=i;twarz(g)};i.src='/img?u='+encodeURIComponent(zdj)}
@@ -112,9 +117,9 @@ function obraz(d){if(d.typ==='czat'){if(/s+t+a+r+t+/.test(String(d.tekst).toLowe
  const p=gracze.get(d.id),n=+d.ile||1;
  if(!p){if(d.typ==='lajki'){const s=(lajki.get(d.id)||0)+n;if(s<5)lajki.set(d.id,s);else{lajki.delete(d.id);dodaj(d.id,d.zdjecie,d.nazwa)}}return}
  if(d.typ==='lajki')p.hp+=n/5;
- if(d.typ==='roza'){p.b=Math.min(5,p.b+n);ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('🌹 '+p.nazwa+': '+BRON[p.b][0]+' + strój '+STROJ[p.b][0]+'!')}
+ if(d.typ==='roza'){p.b=Math.min(5,p.b+n);ustawBron(p);wybuch(p.m.position,0xffd23f,25);komunikat('🌹 '+p.nazwa+' to teraz '+STROJ[p.b][0]+'!')}
  if(d.typ==='tarcza'){p.hp+=150*n;komunikat('🫰 '+p.nazwa+' +'+150*n+' HP')}
- if(d.typ==='prezent'){p.b=5;ustawBron(p);p.hp+=5*(+d.monety||1)*n;komunikat('🎁 '+p.nazwa+' ma BAZOOKĘ!')}}
+ if(d.typ==='prezent'){p.b=5;ustawBron(p);p.hp+=5*(+d.monety||1)*n;komunikat('🎁 '+p.nazwa+' ma SUPERNOWĘ!')}}
 // testy: D = bot, R = lepsza broń, F = +HP
 let nr=0;addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='d')dodaj('test'+ ++nr,null,'Test '+nr);const l=[...gracze.keys()],id=l[Math.random()*l.length|0];if(id&&(k==='r'||k==='f'))obraz({typ:k==='r'?'roza':'tarcza',id})});
 (function polacz(){const ws=new WebSocket(location.host?(location.protocol==='https:'?'wss://':'ws://')+location.host:'ws://localhost:8787');let puls;
