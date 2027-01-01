@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strzelanka 3D</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:sans-serif;color:#fff}
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#05030f;font-family:sans-serif;color:#fff}
 .e{position:absolute;transform:translate(-50%,-100%);text-align:center;font:700 12px sans-serif;text-shadow:0 0 4px #000;pointer-events:none;white-space:nowrap}
 .p{width:70px;height:15px;background:#000c;border-radius:4px;margin:2px auto;position:relative;overflow:hidden}
 .p i{position:absolute;left:0;top:0;bottom:0}.p b{position:relative;display:block;line-height:15px}
 #ekran{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(100vw,56.25vh);height:min(100vh,177.78vw);overflow:hidden}
 #g,#d{position:absolute;left:8px;right:8px;text-align:center;font-weight:900;text-shadow:0 0 10px #a3f}
-#t{position:absolute;bottom:20%;left:6px;right:6px;display:flex;gap:3px}
+#t{position:absolute;bottom:9%;left:6px;right:6px;display:flex;gap:3px}
 #t div{flex:1;background:#000c;border:1px solid #a3f;border-radius:8px;padding:4px 0;text-align:center;font:700 10px/1.25 sans-serif}#t b{display:block;font-size:17px;line-height:24px;white-space:nowrap}
 #r{position:absolute;top:6%;left:12%;right:12%;display:flex;align-items:flex-end;gap:4px}
 #r div{flex:1;min-width:0;background:#000b;border:2px solid;border-radius:10px;text-align:center;padding:3px;font:700 11px/1.3 sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#r svg{display:block;margin:auto}
 #w{display:none;position:absolute;top:38%;left:0;right:0;z-index:2;text-align:center;font:900 34px/1.35 sans-serif;color:#ffd23f;text-shadow:0 0 8px #000,0 0 24px #ff8800}#w div:nth-child(2){font-size:28px;color:#fff}
 #g{top:27%;font-size:22px}#d{top:19%;font-size:15px;background:#000a;border-radius:20px;padding:10px}</style></head><body>
-<div id="ekran"><div id="u"></div><div id="t"><div><b>🌹</b>nowy wygląd<br>+ broń</div><div><b>🫰</b>+150<br>HP</div><div><b>🍩</b>tarcza<br>10 s</div><div><b>🐼</b>Najlepsza<br>postać</div><div><b>❤️50</b>+20<br>HP</div><div><b>❤️120</b>nowy wygląd<br>+ broń</div></div><div id="r"></div><div id="w"></div><div id="g"></div><div id="d">Napisz START na czacie lub wyślij 5 ❤️, aby rozpocząć grę</div></div>
+<div id="u"></div><div id="ekran"><div id="t"><div><b>🌹</b>nowy wygląd<br>+ broń</div><div><b>🫰</b>+150<br>HP</div><div><b>🍩</b>tarcza<br>10 s</div><div><b>🐼</b>Najlepsza<br>postać</div><div><b>❤️50</b>+20<br>HP</div><div><b>❤️120</b>nowy wygląd<br>+ broń</div></div><div id="r"></div><div id="w"></div><div id="g"></div><div id="d">Napisz START na czacie lub wyślij 5 ❤️, aby rozpocząć grę</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,BRON=[ // nazwa, kolor, przerwa (klatki), obrażenia, liczba pocisków
 ['Iskra',0xbfe8ff,34,20,1],['Błyskawica',0x33ddff,34,30,1],['Żar',0xff7722,34,40,1],['Wicher',0x55ff99,34,50,1],['Promień',0xdd66ff,34,60,1],['Sopel',0x9be8ff,34,70,1],['Mrok',0xff33aa,34,80,1],['Młot',0x8899ff,34,90,1],['Feniks',0xff5500,34,100,1],['Supernowa',0xffd23f,34,110,1]];
-const scena=new T.Scene();scena.fog=new T.Fog(0x05030f,45,95);
+const scena=new T.Scene();scena.background=new T.Color(0x05030f);scena.fog=new T.Fog(0x05030f,45,95);
 const kam=new T.PerspectiveCamera(50,1,.1,200),ren=new T.WebGLRenderer({antialias:true});
-ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ekran.prepend(ren.domElement);
-function rozmiar(){ren.setSize(ekran.clientWidth,ekran.clientHeight);kam.aspect=ekran.clientWidth/ekran.clientHeight;kam.updateProjectionMatrix()}addEventListener('resize',rozmiar);rozmiar();
+ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(ren.domElement);
+function rozmiar(){ren.setSize(innerWidth,innerHeight);kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix()}addEventListener('resize',rozmiar);rozmiar();
 scena.add(new T.HemisphereLight(0x8899ff,0x120822,.7));
 const slonce=new T.DirectionalLight(0xffffff,.8);slonce.position.set(8,20,6);slonce.castShadow=true;Object.assign(slonce.shadow.camera,{left:-18,right:18,top:18,bottom:-18});scena.add(slonce);
 const mat=(c,e=0)=>new T.MeshStandardMaterial({color:c,metalness:.7,roughness:.35,emissive:c,emissiveIntensity:e});
@@ -140,9 +140,9 @@ function krok(){klatki++;
 let czas;function komunikat(t){g.textContent=t;clearTimeout(czas);czas=setTimeout(()=>g.textContent='',4000)}
 const w3=new T.Vector3();let ostatni=0,reszta=0;
 function klatka(t){reszta+=Math.min(100,t-ostatni);ostatni=t;for(;reszta>16.6;reszta-=16.6)krok();
- const a=t/14000,d=37;kam.position.set(Math.sin(a)*d*.65,d*.8,Math.cos(a)*d*.65);kam.lookAt(0,0,0);kam.updateMatrixWorld();
+ const a=t/14000,d=37*Math.max(1,.5625/kam.aspect);kam.position.set(Math.sin(a)*d*.65,d*.8,Math.cos(a)*d*.65);kam.lookAt(0,0,0);kam.updateMatrixWorld();
  gwiazdy.rotation.y=a*.3;ring[1].scale.setScalar(1+Math.sin(t/400)*.04);
- for(const p of gracze.values()){w3.copy(p.m.position).setY(3.05*p.m.scale.x/1.15+(p.b>7?.5:0)).project(kam);p.e.style.left=(w3.x+1)/2*ekran.clientWidth+'px';p.e.style.top=(1-w3.y)/2*ekran.clientHeight+'px';
+ for(const p of gracze.values()){w3.copy(p.m.position).setY(3.05*p.m.scale.x/1.15+(p.b>7?.5:0)).project(kam);p.e.style.left=(w3.x+1)/2*innerWidth+'px';p.e.style.top=(1-w3.y)/2*innerHeight+'px';
   p.opis.textContent=p.nazwa+' • '+BRON[p.b][0];p.licz.textContent=Math.ceil(p.hp);p.pas.style.width=Math.min(100,p.hp/10)+'%';p.pas.style.background=p.hp>400?'#1e9e4a':'#d62f3c'}
  ren.render(scena,kam);requestAnimationFrame(klatka)}requestAnimationFrame(klatka);
 
